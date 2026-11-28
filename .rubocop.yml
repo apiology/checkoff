@@ -166,7 +166,8 @@ plugins:
 YARD/CollectionStyle:
   Enabled: false
 
-# YARD rejects the leading _ in RBS interface names such as Asana::Client::_Projects; fixed in https://github.com/apiology/yard/pull/4
+# YARD rejects the leading _ in RBS interface names such as Asana::Client::_Projects; fixed in
+# https://github.com/lsegal/yard/pull/1735
 YARD/TagTypeSyntax:
   inherit_mode:
     merge:

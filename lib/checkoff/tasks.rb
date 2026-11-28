@@ -233,7 +233,7 @@ module Checkoff
     # @return [Array<Asana::Resources::Task>]
     def all_dependent_tasks(task, extra_task_fields: [])
       # @type [Array<Asana::Resources::Task>]
-      dependent_tasks = []
+      dependent_tasks = [] #: Array[Asana::Resources::Task]
       # See note above - same applies as does in @dependencies
       #
       # @type [Array<Hash>]
