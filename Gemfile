@@ -19,7 +19,7 @@ group :development, :test do
   # sord dependency
   gem 'parlour',
       github: 'apiology/parlour',
-      branch: 'add_type_parameter_type'
+      branch: '2026-10-21'
   # Steep's integration branch includes upstream Steep master, which
   # needs unreleased rbs (RBS::Environment::TypeNameDependencies)
   gem 'rbs', github: 'ruby/rbs', branch: 'master'

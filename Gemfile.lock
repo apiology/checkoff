@@ -1,7 +1,7 @@
 GIT
   remote: https://github.com/apiology/parlour.git
-  revision: 11fc4351b680cb8eb536ade1011ca6338ae6c9d2
-  branch: add_type_parameter_type
+  revision: a164113be626dd5f635d05572f2ff7391131db7c
+  branch: 2026-10-21
   specs:
     parlour (9.1.2)
       commander (~> 5.0)
@@ -53,7 +53,7 @@ GIT
 
 GIT
   remote: https://github.com/apiology/sord.git
-  revision: 9fedb2f06cb60c615a4e7f1ac68e4051f5680785
+  revision: caa4ee22a90467d7cd6a6c35bb40e614ad67d96b
   branch: sord-integration-2026-10-19
   specs:
     sord (7.1.0)
