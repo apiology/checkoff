@@ -247,6 +247,11 @@
 #                       per_page: 20,
 #                       modified_since: nil,
 #                       options: {}); end
+#         # @param task_gid [String]
+#         # @param options [Hash] the request I/O options.
+#         # @param data [Hash] the fields to change
+#         # @return [Asana::Resources::Task]
+#         def update_task(task_gid:, options: {}, **data); end
 #       end
 #       class Workspace
 #         # @return [Asana::Resources::Collection<Asana::Resources::Workspace>]
