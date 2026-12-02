@@ -7,6 +7,8 @@ require 'json'
 require 'ostruct'
 require 'gli'
 require 'cache_method'
+require 'active_support'
+require 'active_support/values/time_zone'
 require_relative 'workspaces'
 require_relative 'projects'
 require_relative 'tasks'
@@ -297,8 +299,93 @@ module Checkoff
     attr_reader :workspace_name, :task_name
   end
 
-  # Builds the subcommands CheckoffGLIApp runs, giving the quickadd and
-  # view subcommands the collaborators they accept out of those passed
+  # CLI subcommand that changes an existing task's due date or time
+  # and/or marks it complete
+  class UpdateSubcommand
+    TIME_ZONE = 'America/New_York'
+
+    # @param task_gid [String]
+    # @param due_on [String, nil] today, tomorrow or YYYY-MM-DD
+    # @param due_at [String, nil] a time such as 11:30am, on the
+    #   due_on date if given, else today; or a full time such as
+    #   2026-12-02T11:30:00-05:00.  Read in TIME_ZONE unless it
+    #   gives an offset.
+    # @param complete [Boolean]
+    # @param config [Checkoff::Internal::EnvFallbackConfigLoader, Hash]
+    # @param tasks [Checkoff::Tasks]
+    # @param now [ActiveSupport::TimeWithZone] the current time in TIME_ZONE
+    def initialize(task_gid, due_on: nil, due_at: nil, complete: false,
+                   config: Checkoff::Internal::ConfigLoader.load(:asana),
+                   tasks: Checkoff::Tasks.new(config:),
+                   now: zone.now)
+      @task_gid = task_gid
+      @due_on = due_on
+      @due_at = due_at
+      @complete = complete
+      @tasks = tasks
+      @now = now
+    end
+
+    # @return [void]
+    def run
+      changes = due_changes
+      changes[:completed] = true if complete
+      raise ArgumentError, 'Give --due_on, --due_at or --complete' if changes.empty?
+
+      tasks.update_task(task_gid, **changes)
+    end
+
+    private
+
+    # Asana rejects a request setting both due_on and due_at
+    #
+    # @return [Hash{Symbol => Date, ActiveSupport::TimeWithZone, Boolean}]
+    def due_changes
+      time = due_at_time
+      return { due_at: time } if time
+
+      date = due_on_date
+      return { due_on: date } if date
+
+      {}
+    end
+
+    # @return [ActiveSupport::TimeZone]
+    def zone
+      ActiveSupport::TimeZone[TIME_ZONE] || raise("Unknown time zone #{TIME_ZONE}")
+    end
+
+    # @return [Date, nil]
+    def due_on_date
+      date = due_on
+      return nil if date.nil?
+
+      case date
+      when 'today' then now.to_date
+      when 'tomorrow' then now.to_date + 1
+      else Date.iso8601(date)
+      end
+    end
+
+    # @return [ActiveSupport::TimeWithZone, nil]
+    def due_at_time
+      text = due_at
+      return nil if text.nil?
+
+      date = due_on_date
+      # Date._parse fills a bare time's missing date from this
+      base = date ? zone.local(date.year, date.month, date.day) : now
+      time = zone.parse(text, base)
+      raise ArgumentError, "Could not parse --due_at #{text}" unless time.is_a?(ActiveSupport::TimeWithZone)
+
+      time
+    end
+
+    attr_reader :task_gid, :due_on, :due_at, :complete, :tasks, :now
+  end
+
+  # Builds the subcommands CheckoffGLIApp runs, giving the quickadd,
+  # view and update subcommands the collaborators they accept out of those passed
   # here; the rest fall back to the subcommand's own defaults.
   class SubcommandFactory
     # @param mv_subcommand_class [Class<MvSubcommand>]
@@ -324,6 +411,16 @@ module Checkoff
     def view(workspace_name, project_name, section_name, task_name)
       ViewSubcommand.new(workspace_name, project_name, section_name, task_name,
                          **@collaborators.slice(:config, :projects, :sections, :tasks, :stderr))
+    end
+
+    # @param task_gid [String]
+    # @param due_on [String, nil]
+    # @param due_at [String, nil]
+    # @param complete [Boolean]
+    # @return [UpdateSubcommand]
+    def update(task_gid, due_on:, due_at:, complete:)
+      UpdateSubcommand.new(task_gid, due_on:, due_at:, complete:,
+                                     **@collaborators.slice(:config, :tasks, :now))
     end
 
     # @param from_workspace_arg [Symbol, String]
@@ -388,6 +485,30 @@ module Checkoff
         task_name = args[3]
 
         puts subcommand_factory.view(workspace_name, project_name, section_name, task_name).run
+      end
+    end
+
+    desc 'Change the due date or time of a task, or mark it complete'
+    arg 'task_gid'
+    # @param c [GLI::Command]
+    command :update do |c|
+      c.flag :due_on,
+             type: String,
+             desc: 'New due date: today, tomorrow or YYYY-MM-DD'
+      c.flag :due_at,
+             type: String,
+             desc: 'New due time in America/New_York, such as 11:30am ' \
+                   '(on the --due_on date if given, else today), or a full ISO 8601 time'
+      c.switch :complete,
+               negatable: false,
+               desc: 'Mark the task complete'
+      # @param options [Hash]
+      # @param args [Array<String>]
+      c.action do |_global_options, options, args|
+        subcommand_factory.update(args.fetch(0),
+                                  due_on: options['due_on'],
+                                  due_at: options['due_at'],
+                                  complete: options['complete']).run
       end
     end
 

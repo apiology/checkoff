@@ -135,6 +135,9 @@ module Asana
       # @return [Enumerable<Asana::Resources::Task>]
       def get_subtasks_for_task(task_gid:, options: {}); end
 
+      # @return [Asana::Resources::Task]
+      def update_task(task_gid:, options: {}, **data); end
+
       # @return [Array<Asana::Resources::Task>]
       def to_a; end
     end

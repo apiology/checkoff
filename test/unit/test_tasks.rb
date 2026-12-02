@@ -331,6 +331,33 @@ class TestTasks < BaseAsana
     tasks.send(:add_task, task_name, workspace_gid:)
   end
 
+  # @return [void]
+  def test_update_task_due_at_and_completed
+    tasks = get_test_object(Checkoff::Tasks) do
+      expect_asana_tasks_client_pulled
+      asana_tasks_client.expects(:update_task)
+        .with(task_gid:, due_at: '2026-12-02T16:30:00Z', completed: true)
+        .returns(task)
+    end
+
+    assert_equal(task,
+                 tasks.update_task(task_gid,
+                                   due_at: Time.new(2026, 12, 2, 11, 30, 0, '-05:00'),
+                                   completed: true))
+  end
+
+  # @return [void]
+  def test_update_task_due_on
+    tasks = get_test_object(Checkoff::Tasks) do
+      expect_asana_tasks_client_pulled
+      asana_tasks_client.expects(:update_task)
+        .with(task_gid:, due_on: '2026-12-03')
+        .returns(task)
+    end
+
+    assert_equal(task, tasks.update_task(task_gid, due_on: Date.new(2026, 12, 3)))
+  end
+
   typed_mock :workspace_name, String
   typed_mock :project_name, String
   typed_mock :section_name, String

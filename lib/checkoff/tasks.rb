@@ -190,6 +190,20 @@ module Checkoff
                          workspace: workspace_gid, name:)
     end
 
+    # Change fields on an existing task.  Asana rejects a request
+    # setting both due_on and due_at.
+    #
+    # @param task_gid [String]
+    # @param due_on [Date, nil]
+    # @param due_at [Time, ActiveSupport::TimeWithZone, nil]
+    # @param completed [Boolean, nil]
+    #
+    # @return [Asana::Resources::Task]
+    def update_task(task_gid, due_on: nil, due_at: nil, completed: nil)
+      data = { due_on: due_on&.iso8601, due_at: due_at&.utc&.iso8601, completed: }.compact
+      client.tasks.update_task(task_gid:, **data)
+    end
+
     # Return user-accessible URL for a task
     #
     # @param task [Asana::Resources::Task]
