@@ -304,7 +304,14 @@ module Checkoff
   class UpdateSubcommand
     TIME_ZONE = 'America/New_York'
 
-    # @param task_gid [String]
+    # app.asana.com/1/<workspace>[/project/<project>]/task/<task> or
+    # the older app.asana.com/0/<project>/<task>[/f]
+    TASK_URL = %r{\Ahttps://app\.asana\.com/(?:0/\d+|1/\d+(?:/project/\d+)?/task)/(\d+)(?:/f)?/?(?:[?#].*)?\z}
+
+    # @param task_args [Array<String>] workspace, project, section and
+    #   task name as view takes them (section '' for the whole
+    #   project), or with url, one Asana task URL
+    # @param url [Boolean]
     # @param due_on [String, nil] today, tomorrow or YYYY-MM-DD
     # @param due_at [String, nil] a time such as 11:30am, on the
     #   due_on date if given, else today; or a full time such as
@@ -314,11 +321,12 @@ module Checkoff
     # @param config [Checkoff::Internal::EnvFallbackConfigLoader, Hash]
     # @param tasks [Checkoff::Tasks]
     # @param now [ActiveSupport::TimeWithZone] the current time in TIME_ZONE
-    def initialize(task_gid, due_on: nil, due_at: nil, complete: false,
+    def initialize(task_args, url: false, due_on: nil, due_at: nil, complete: false,
                    config: Checkoff::Internal::ConfigLoader.load(:asana),
                    tasks: Checkoff::Tasks.new(config:),
                    now: zone.now)
-      @task_gid = task_gid
+      @task_args = task_args
+      @url = url
       @due_on = due_on
       @due_at = due_at
       @complete = complete
@@ -336,6 +344,42 @@ module Checkoff
     end
 
     private
+
+    # @return [String]
+    def task_gid
+      url ? gid_from_url : gid_from_names
+    end
+
+    # @return [String]
+    def gid_from_names
+      raise ArgumentError, 'Give workspace, project, section and task_name, or --url' unless task_args.length == 4
+
+      workspace_name, project_arg, section_arg, task_name = task_args
+      gid = tasks.gid_for_task(workspace_name, project_name(project_arg), section_name(section_arg), task_name)
+      raise "Task not found: #{task_name}" if gid.nil?
+
+      gid
+    end
+
+    # @return [String]
+    def gid_from_url
+      raise ArgumentError, 'Give exactly one Asana task URL with --url' unless task_args.length == 1
+
+      task_url = task_args.fetch(0)
+      task_url[TASK_URL, 1] || raise(ArgumentError, "Not an Asana task URL: #{task_url}")
+    end
+
+    # @param project_arg [String] a name, or e.g. :my_tasks
+    # @return [String, Symbol]
+    def project_name(project_arg)
+      project_arg.start_with?(':') ? project_arg.delete_prefix(':').to_sym : project_arg
+    end
+
+    # @param section_arg [String] '' for the whole project
+    # @return [String, nil]
+    def section_name(section_arg)
+      section_arg == '' ? nil : section_arg
+    end
 
     # Asana rejects a request setting both due_on and due_at
     #
@@ -381,7 +425,7 @@ module Checkoff
       time
     end
 
-    attr_reader :task_gid, :due_on, :due_at, :complete, :tasks, :now
+    attr_reader :task_args, :url, :due_on, :due_at, :complete, :tasks, :now
   end
 
   # Builds the subcommands CheckoffGLIApp runs, giving the quickadd,
@@ -413,14 +457,15 @@ module Checkoff
                          **@collaborators.slice(:config, :projects, :sections, :tasks, :stderr))
     end
 
-    # @param task_gid [String]
+    # @param task_args [Array<String>]
+    # @param url [Boolean]
     # @param due_on [String, nil]
     # @param due_at [String, nil]
     # @param complete [Boolean]
     # @return [UpdateSubcommand]
-    def update(task_gid, due_on:, due_at:, complete:)
-      UpdateSubcommand.new(task_gid, due_on:, due_at:, complete:,
-                                     **@collaborators.slice(:config, :tasks, :now))
+    def update(task_args, url:, due_on:, due_at:, complete:)
+      UpdateSubcommand.new(task_args, url:, due_on:, due_at:, complete:,
+                                      **@collaborators.slice(:config, :tasks, :now))
     end
 
     # @param from_workspace_arg [Symbol, String]
@@ -489,9 +534,13 @@ module Checkoff
     end
 
     desc 'Change the due date or time of a task, or mark it complete'
-    arg 'task_gid'
+    arg 'workspace'
+    arg 'project', :optional
+    arg 'section', :optional
+    arg 'task_name', :optional
     # @param c [GLI::Command]
     command :update do |c|
+      c.switch :url, negatable: false, desc: 'Take one Asana task URL in place of the other arguments'
       c.flag :due_on,
              type: String,
              desc: 'New due date: today, tomorrow or YYYY-MM-DD'
@@ -505,7 +554,8 @@ module Checkoff
       # @param options [Hash]
       # @param args [Array<String>]
       c.action do |_global_options, options, args|
-        subcommand_factory.update(args.fetch(0),
+        subcommand_factory.update(args,
+                                  url: options['url'],
                                   due_on: options['due_on'],
                                   due_at: options['due_at'],
                                   complete: options['complete']).run
