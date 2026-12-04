@@ -84,3 +84,10 @@ gem 'asana',
     branch: 'checkoff_fixes'
 
 # gem 'asana', path: '/Users/broz/src/ruby-asana'
+
+# cache_method 0.2.7 passes keyword arguments to cached methods as a
+# positional Hash on Ruby 3; see
+# https://github.com/seamusabshere/cache_method/pull/18
+gem 'cache_method',
+    git: 'https://github.com/apiology/cache_method',
+    branch: 'ruby_3_support'

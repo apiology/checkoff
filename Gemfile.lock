@@ -1,4 +1,12 @@
 GIT
+  remote: https://github.com/apiology/cache_method
+  revision: b37c876c57c9c65ab3c0df49e823422454034a63
+  branch: ruby_3_support
+  specs:
+    cache_method (0.3.0)
+      cache (>= 0.2.1)
+
+GIT
   remote: https://github.com/apiology/parlour.git
   revision: 11fc4351b680cb8eb536ade1011ca6338ae6c9d2
   branch: add_type_parameter_type
@@ -118,8 +126,6 @@ GEM
       bundler (>= 1.2.0)
       thor (~> 1.0)
     cache (0.4.1)
-    cache_method (0.2.7)
-      cache (>= 0.2.1)
     chef-utils (19.3.15)
       concurrent-ruby
     childprocess (5.1.0)
@@ -435,6 +441,7 @@ DEPENDENCIES
   bump
   bundler
   bundler-audit
+  cache_method!
   checkoff!
   fasterer
   mdl
@@ -485,7 +492,7 @@ CHECKSUMS
   bump (0.10.0) sha256=07929cf79031d2863f55e7b111e164566be10c43f8c42d67db7cb3b5745f0975
   bundler-audit (0.9.3) sha256=81c8766c71e47d0d28a0f98c7eed028539f21a6ea3cd8f685eb6f42333c9b4e9
   cache (0.4.1) sha256=d73c092f754d673b3b4ca5a16d678d0c8b73a0d660a3af3c0fce6ff1c9ae5a1c
-  cache_method (0.2.7) sha256=744b80305fa97451b903035a71be305c1d1fc55995d4f5cebd161da8f3c9e705
+  cache_method (0.3.0)
   checkoff (0.282.0)
   chef-utils (19.3.15) sha256=1c537a9c85b55b6d897de8e8af6b66b017a6dfae2b5e7b25e0bf320637e0b86a
   childprocess (5.1.0) sha256=9a8d484be2fd4096a0e90a0cd3e449a05bc3aa33f8ac9e4d6dcef6ac1455b6ec
