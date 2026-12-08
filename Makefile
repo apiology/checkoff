@@ -28,7 +28,7 @@ start: ## run code continously and watch files for changes
 
 SORD_GEN_OPTIONS = --replace-errors-with-untyped --exclude-messages OMIT --no-regenerate #  --hide-private
 
-rbi/checkoff.rbi: yardoc.installed sorbet/config .gem_rbs_collection/.keepme | tapioca.installed ## Generate Sorbet types from Yard docs
+rbi/checkoff.rbi: yardoc.installed sorbet/config | tapioca.installed .gem_rbs_collection/.keepme ## Generate Sorbet types from Yard docs
 	bin/parlour run --trace # creates RBI file from from RBI inline annotations in code
 	bin/sord gen $(SORD_GEN_OPTIONS) rbi/checkoff-sord.rbi # YARD to RBI
 	cat rbi/checkoff-parlour.rbi rbi/checkoff-sord.rbi > rbi/checkoff.rbi
@@ -83,12 +83,27 @@ build-typecheck: Gemfile.lock.installed rbs_collection.lock.yaml rbs_collection_
 RBS_LOCK_STAMP := .make/rbs/inputs_$(shell cat Gemfile.lock rbs_collection.yaml | cksum | cut -d' ' -f1)
 
 rbs_collection.lock.yaml: Gemfile.lock rbs_collection.yaml
+	# rbs collection update installs the collection too, and rewrites
+	# an unchanged lock; keep its mtime then, so the collection install
+	# and everything built from it stay current.
 	if [ ! -f $(RBS_LOCK_STAMP) ] || [ ! -f rbs_collection.lock.yaml ]; \
 	then \
-	  bin/rbs collection update; \
 	  mkdir -p .make/rbs; \
+	  rm -f .make/rbs/lock.before; \
+	  if [ -f rbs_collection.lock.yaml ]; \
+	  then \
+	    cp -p rbs_collection.lock.yaml .make/rbs/lock.before; \
+	  fi; \
+	  bin/rbs collection update; \
 	  rm -f .make/rbs/inputs_*; \
-	  touch $(RBS_LOCK_STAMP) rbs_collection.lock.yaml; \
+	  touch $(RBS_LOCK_STAMP); \
+	  if cmp -s .make/rbs/lock.before rbs_collection.lock.yaml; \
+	  then \
+	    touch -r .make/rbs/lock.before rbs_collection.lock.yaml; \
+	  else \
+	    touch rbs_collection.lock.yaml .gem_rbs_collection/.keepme; \
+	  fi; \
+	  rm -f .make/rbs/lock.before; \
 	fi
 
 rbs_collection.yaml: Gemfile.lock.installed
