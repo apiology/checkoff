@@ -637,6 +637,24 @@ class TestSearchUrlParser < ClassTest
   end
 
   # @return [void]
+  def test_convert_params_modification_date_within_last
+    Date.stub(:today, Date.parse('2023-01-01')) do
+      search_url_parser = get_test_object(Checkoff::Internal::SearchUrl::Parser)
+      url = 'https://app.asana.com/0/search?completion=incomplete&subtask=is_not_subtask&modification_date.operator=within_last&modification_date.value=400&modification_date.unit=day&any_projects.ids=123'
+      asana_api_params = {
+        'modified_on.after' => '2021-11-27',
+        'completed' => false,
+        'is_subtask' => false,
+        'projects.any' => '123',
+        'sort_by' => 'created_at',
+      }
+
+      assert_equal([asana_api_params, []],
+                   search_url_parser.convert_params(url))
+    end
+  end
+
+  # @return [void]
   def test_convert_params_41
     Date.stub(:today, Date.parse('2023-01-01')) do
       search_url_parser = get_test_object(Checkoff::Internal::SearchUrl::Parser)
