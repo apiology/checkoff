@@ -308,13 +308,15 @@ jobs:
             # Check in sorbet/ as fix.sh's make build-typecheck left it and
             # any newer gem_rbs_collection lock; the pushed commit's build
             # tests them.
-            touch -r rbs_collection.lock.yaml /tmp/rbs_collection.lock.mtime
-            bin/rbs collection update
+            # rbs collection update takes seconds and rewrites even an
+            # unchanged lock; run it only when upstream has moved.
+            upstream=$(git ls-remote https://github.com/ruby/gem_rbs_collection.git refs/heads/main | cut -f1)
+            if ! grep -q "revision: ${upstream:?}" rbs_collection.lock.yaml
+            then
+              bin/rbs collection update
+            fi
             if [ -z "$(git status --porcelain sorbet rbs_collection.lock.yaml)" ]
             then
-              # rbs rewrites an unchanged lock; keep its mtime so make
-              # skips the type rebuilds that depend on the lock.
-              touch -r /tmp/rbs_collection.lock.mtime rbs_collection.lock.yaml
               exit 0
             fi
             git config user.email 'vince@broz.cc'
@@ -325,9 +327,31 @@ jobs:
             bin/overcommit --sign pre-push
             bundle exec git add sorbet rbs_collection.lock.yaml
             bundle exec git commit -m "Regenerate type definitions"
+            # Make the outputs saved below newer than the commit, so the
+            # pushed commit's build reuses them instead of regenerating.
+            touch .gem_rbs_collection/.keepme tapioca.installed yardoc.installed rbi/checkoff.rbi types.installed
             OVERCOMMIT_DEBUG=1 bundle exec git push --set-upstream origin "${CIRCLE_BRANCH:?}"
             >&2 echo "Pushed regenerated type definitions; their build replaces this one"
             exit 1
+      - save_cache:
+          # Keeps what the step above regenerated for the build of the
+          # commit it pushed; any earlier failure also saves this.
+          name: 'Save regenerated ruby-types cache'
+          when: on_fail
+          key: ruby-types-v12-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum "rbs_collection.lock.yaml" }}-{{ checksum "Makefile" }}-{{ checksum ".circleci/config.yml" }}-{{ checksum ".ruby-version" }}-regen-{{ checksum "rbi/checkoff.rbi" }}  # yamllint disable-line rule:line-length
+          paths:
+            - ".yardoc"
+            - "yardoc"
+            - "/home/circleci/.cache/solargraph"
+            - "/home/circleci/.sorbet-cache"
+            - "/home/circleci/.cache/sorbet"
+            - "types.installed"
+            - "yardoc.installed"
+            - "tapioca.installed"
+            - "sorbet/machine_specific_config"
+            - "rbi/checkoff.rbi"
+            - ".gem_rbs_collection"
+            - "/home/circleci/.cache/rbs"
       - run:
           label: Verify deltas
           command: |
