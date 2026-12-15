@@ -289,7 +289,8 @@ module Checkoff
           # no estimate set
           return false if estimate_minutes.nil?
 
-          estimate_hours = estimate_minutes / 60.0
+          # steep-ignore tool-limitation:pr-360
+          estimate_hours = estimate_minutes / 60.0 # steep:ignore NoMethod
 
           allocated_hours = calculate_allocated_hours(task)
 

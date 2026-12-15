@@ -80,7 +80,8 @@ module Checkoff
       def unwrap_memberships(task_hash, memberships, resource, key)
         # @type [Hash{String => Object}]
         unwrapped = task_hash.fetch('unwrapped')
-        unwrapped["membership_by_#{resource}_#{key}"] = memberships.group_by do |membership|
+        # steep-ignore tool-limitation:pr-360
+        unwrapped["membership_by_#{resource}_#{key}"] = memberships.group_by do |membership| # steep:ignore NoMethod
           membership[resource][key]
         end.transform_values(&:first)
       end
@@ -90,11 +91,16 @@ module Checkoff
       def unwrap_all_memberships(task_hash)
         # @type [Array<Hash{String => Object}>]
         memberships = task_hash.fetch('memberships', []).dup
-        add_user_task_list(task_hash, memberships)
-        unwrap_memberships(task_hash, memberships, 'section', 'gid')
-        unwrap_memberships(task_hash, memberships, 'section', 'name')
-        unwrap_memberships(task_hash, memberships, 'project', 'gid')
-        unwrap_memberships(task_hash, memberships, 'project', 'name')
+        # steep-ignore tool-limitation:pr-360
+        add_user_task_list(task_hash, memberships) # steep:ignore ArgumentTypeMismatch
+        # steep-ignore tool-limitation:pr-360
+        unwrap_memberships(task_hash, memberships, 'section', 'gid') # steep:ignore ArgumentTypeMismatch
+        # steep-ignore tool-limitation:pr-360
+        unwrap_memberships(task_hash, memberships, 'section', 'name') # steep:ignore ArgumentTypeMismatch
+        # steep-ignore tool-limitation:pr-360
+        unwrap_memberships(task_hash, memberships, 'project', 'gid') # steep:ignore ArgumentTypeMismatch
+        # steep-ignore tool-limitation:pr-360
+        unwrap_memberships(task_hash, memberships, 'project', 'name') # steep:ignore ArgumentTypeMismatch
       end
     end
   end

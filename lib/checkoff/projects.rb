@@ -90,7 +90,8 @@ module Checkoff
           fields: task_fields(extra_fields:),
         },
       }
-      options[:completed_since] = '9999-12-01' if only_uncompleted
+      # steep-ignore tool-limitation:pr-360
+      options[:completed_since] = '9999-12-01' if only_uncompleted # steep:ignore ArgumentTypeMismatch
       options
     end
 

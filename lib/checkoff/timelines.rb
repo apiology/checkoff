@@ -167,9 +167,13 @@ module Checkoff
 
       # @type [Array<Hash{String => String}>]
       dependencies = task_data.fetch('dependencies')
-      return false if dependencies.empty?
+      # steep-ignore tool-limitation:pr-360
+      return false if dependencies.empty? # steep:ignore NoMethod
 
-      dependencies.any? { |dependency| dependency.fetch('gid') == previous_section_last_milestone.gid }
+      # steep-ignore tool-limitation:pr-360
+      dependencies.any? do |dependency| # steep:ignore NoMethod
+        dependency.fetch('gid') == previous_section_last_milestone.gid
+      end
     end
 
     # @return [Checkoff::Workspaces]

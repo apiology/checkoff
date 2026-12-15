@@ -113,7 +113,8 @@ module Checkoff
     # @param options [Hash{Symbol => Object}]
     #
     # @return [Hash{Symbol => Object}]
-    def build_params(options)
+    # steep-ignore tool-limitation:pr-360
+    def build_params(options) # steep:ignore MethodBodyTypeMismatch
       # @type [Hash{Symbol => Object}]
       params = { limit: options[:per_page], completed_since: options[:completed_since] }
       params.reject do |_, v|
