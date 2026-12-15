@@ -134,11 +134,11 @@ module Checkoff
 
     private
 
-    # rubocop:disable Layout/LineLength, YARD/TagTypeSyntax
+    # rubocop:disable Layout/LineLength
     # @param custom_field [Hash{"resource_subtype" => String} & Hash{"enum_value" => Hash} & Hash{"multi_enum_values" => Array<Hash>}]
     #
     # @return [Array<Hash{"gid" => String} & Hash{"name" => String}>]
-    # rubocop:enable Layout/LineLength, YARD/TagTypeSyntax
+    # rubocop:enable Layout/LineLength
     def resource_custom_field_enum_values(custom_field)
       resource_subtype = custom_field.fetch('resource_subtype')
       case resource_subtype
