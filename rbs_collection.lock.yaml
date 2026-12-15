@@ -10,7 +10,7 @@ gems:
     remote: https://github.com/ruby/gem_rbs_collection.git
     repo_dir: gems
 - name: addressable
-  version: '2.8'
+  version: '2.10'
   source:
     type: git
     name: ruby/gem_rbs_collection
@@ -18,7 +18,7 @@ gems:
     remote: https://github.com/ruby/gem_rbs_collection.git
     repo_dir: gems
 - name: anonymous_loader
-  version: 0.1.2
+  version: 0.1.5
   source:
     type: rubygems
 - name: asana
@@ -38,7 +38,7 @@ gems:
     remote: https://github.com/ruby/gem_rbs_collection.git
     repo_dir: gems
 - name: auth-sanitizer
-  version: 0.2.2
+  version: 0.2.5
   source:
     type: rubygems
 - name: base64
@@ -382,7 +382,7 @@ gems:
     remote: https://github.com/ruby/gem_rbs_collection.git
     repo_dir: gems
 - name: oauth2
-  version: 2.0.24
+  version: 2.1.0
   source:
     type: rubygems
 - name: observer
@@ -562,7 +562,7 @@ gems:
   source:
     type: stdlib
 - name: snaky_hash
-  version: 2.0.6
+  version: 2.0.9
   source:
     type: rubygems
 - name: socket
@@ -626,7 +626,7 @@ gems:
   source:
     type: stdlib
 - name: version_gem
-  version: 1.1.13
+  version: 1.1.17
   source:
     type: rubygems
 - name: webmock
