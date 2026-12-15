@@ -67,8 +67,7 @@ module Checkoff
       tasks.each do |task|
         assignee_section = task.assignee_section
         current_section = section_key(assignee_section&.name)
-        by_section[current_section] ||= []
-        by_section[current_section] << task
+        (by_section[current_section] ||= []) << task
       end
       by_section
     end
