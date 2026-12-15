@@ -61,7 +61,7 @@ GIT
 
 GIT
   remote: https://github.com/apiology/sord.git
-  revision: caa4ee22a90467d7cd6a6c35bb40e614ad67d96b
+  revision: 3d9b1f5c4c840f45e6ddee9e9f25ec180f45efa0
   branch: sord-integration-2026-10-19
   specs:
     sord (7.1.0)
@@ -95,11 +95,11 @@ GIT
       uri (>= 0.12.0)
 
 GIT
-  remote: https://github.com/lsegal/yard.git
-  revision: 3d8670543d2408baea3a1360b2258fde2ee65917
-  branch: main
+  remote: https://github.com/apiology/yard.git
+  revision: 1ffe89a7ba91cb77f545351d11cf28414d3d09d2
+  branch: read-inline-rbs-comments
   specs:
-    yard (0.9.45)
+    yard (0.9.47)
 
 GIT
   remote: https://github.com/ruby/rbs.git
@@ -634,7 +634,7 @@ CHECKSUMS
   uri (1.1.1) sha256=379fa58d27ffb1387eaada68c749d1426738bd0f654d812fcc07e7568f5c57c6
   version_gem (1.1.17) sha256=70420b9675fbb77a7e7e7eb8ed6580dd4dd25be53b1454c1a79cc18f3c5a8dfd
   webmock (3.26.2) sha256=774556f2ea6371846cca68c01769b2eac0d134492d21f6d0ab5dd643965a4c90
-  yard (0.9.45)
+  yard (0.9.47)
   yard-activesupport-concern (0.0.1) sha256=be790cb0efc23e2e87677063598ac8b743586154657bbd9655a7f03ce78390ef
   yard-solargraph (0.1.0) sha256=a19a4619c942181a618fb9458970a9d2534cf7fda69fc43949629a7948a5930e
 

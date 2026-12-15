@@ -62,10 +62,10 @@ group :development do
   gem 'solargraph',
       github: 'apiology/solargraph',
       branch: '2026-08-04'
-  # need https://github.com/lsegal/yard/pull/1604
+  # Open upstream PR lsegal/yard#1749 (inline RBS comments into tags)
   gem 'yard',
-      github: 'lsegal/yard',
-      branch: 'main'
+      github: 'apiology/yard',
+      branch: 'read-inline-rbs-comments'
 end
 
 # not a direct dependency - but updates a lot and confuses
