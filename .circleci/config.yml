@@ -403,7 +403,7 @@ jobs:
             SKIP=RakeTarget bundle exec git push --set-upstream origin "${CIRCLE_BRANCH:?}"
             git status
             make release
-            bundle exec rake trigger_next_builds
+            bundle exec rake wait_for_release trigger_next_builds
 
 workflows:
   version: 2
