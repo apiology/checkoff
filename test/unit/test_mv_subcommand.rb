@@ -233,7 +233,6 @@ class TestMvSubcommand < ClassTest
     @to_section_arg = :source_section
 
     expect_run
-    projects.stubs(:project_or_raise)
   end
 
   # @return [void]
