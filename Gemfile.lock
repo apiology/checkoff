@@ -96,7 +96,7 @@ GIT
 
 GIT
   remote: https://github.com/apiology/yard.git
-  revision: 1ffe89a7ba91cb77f545351d11cf28414d3d09d2
+  revision: a74d793f10259ec1a1922490f9b0bc9384fd8001
   branch: read-inline-rbs-comments
   specs:
     yard (0.9.47)
