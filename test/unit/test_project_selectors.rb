@@ -165,7 +165,7 @@ class TestProjectSelectors < ClassTest
   def stub_default_workspace_lookup
     workspace = mock('workspace')
     workspace.stubs(:name).returns('My Workspace')
-    project.expects(:workspace).returns(nil)
+    project.expects(:to_h).returns({})
     workspaces.expects(:default_workspace).returns(workspace)
   end
 
@@ -174,7 +174,7 @@ class TestProjectSelectors < ClassTest
     project_selectors = get_test_object(Checkoff::ProjectSelectors) do
       workspace = mock('workspace')
       workspace.stubs(:name).returns(nil)
-      project.expects(:workspace).returns(nil)
+      project.expects(:to_h).returns({})
       workspaces.expects(:default_workspace).returns(workspace)
     end
     e = assert_raises(RuntimeError) do
@@ -224,15 +224,41 @@ class TestProjectSelectors < ClassTest
                                                          [:in_portfolio_named?, 'My Portfolio']))
   end
 
+  # @return [Hash{String => String, Hash{String => String}}]
+  def project_data
+    { 'name' => 'My Project', 'workspace' => { 'gid' => '123', 'name' => 'Project Workspace' } }
+  end
+
+  # @param asana_project [Asana::Resources::Resource]
   # @return [void]
-  def test_filter_via_in_portfolio_named_project_workspace
+  def assert_in_portfolio_via_project_workspace(asana_project)
     project_selectors = get_test_object(Checkoff::ProjectSelectors) do
-      project.expects(:workspace).returns({ 'gid' => '123', 'name' => 'Project Workspace' })
-      stub_portfolio_projects('My Project', 'Project Workspace')
+      matching_project = mock('matching_project')
+      matching_project.stubs(:name).returns('My Project')
+      portfolios
+        .expects(:projects_in_portfolio)
+        .with('Project Workspace', 'My Portfolio', extra_project_fields: [])
+        .returns([matching_project])
     end
 
-    assert(project_selectors.filter_via_project_selector(project,
+    assert(project_selectors.filter_via_project_selector(asana_project,
                                                          [:in_portfolio_named?, 'My Portfolio']))
+  end
+
+  # Project declares a workspace reader, which holds the raw Hash
+  #
+  # @return [void]
+  def test_filter_via_in_portfolio_named_project_workspace
+    assert_in_portfolio_via_project_workspace(Asana::Resources::Project.new(project_data, client: nil))
+  end
+
+  # A project nested in another resource wraps its workspace in a Resource
+  #
+  # @return [void]
+  def test_filter_via_in_portfolio_named_nested_project_workspace
+    nested = Asana::Resources::Resource.new({ 'project' => project_data }, client: nil).project
+
+    assert_in_portfolio_via_project_workspace(nested)
   end
 
   # @return [void]
