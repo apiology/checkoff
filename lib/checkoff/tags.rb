@@ -111,15 +111,15 @@ module Checkoff
     attr_reader :client
 
     # @param options [Hash{Symbol => Object}]
+    # @rbs options: { per_page: Integer, options: Asana::Resources::options, ?completed_since: String }
     #
     # @return [Hash{Symbol => Object}]
-    # steep-ignore tool-limitation:pr-360
-    def build_params(options) # steep:ignore MethodBodyTypeMismatch
-      # @type [Hash{Symbol => Object}]
-      params = { limit: options[:per_page], completed_since: options[:completed_since] }
-      params.reject do |_, v|
-        v.nil? || Array(v).empty?
-      end
+    # @rbs return: { limit: Integer, ?completed_since: String }
+    def build_params(options)
+      completed_since = options[:completed_since]
+      return { limit: options[:per_page] } if completed_since.nil?
+
+      { limit: options[:per_page], completed_since: }
     end
 
     # https://github.com/Asana/ruby-asana/blob/master/lib/asana/resource_includes/response_helper.rb#L7
