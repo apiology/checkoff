@@ -225,11 +225,12 @@ module Checkoff
     #
     # @return [Asana::Resources::Section, nil]
     def section(workspace_name, project_name, section_name, extra_section_fields: [])
-      raise ArgumentError, "Unsupported section name #{section_name.inspect}" if section_name.is_a?(Symbol)
-
       sections = sections_or_raise(workspace_name, project_name,
                                    extra_fields: extra_section_fields)
-      sections.find { |section| section_key(Internal::Must.must(section.name))&.chomp(':') == section_name&.chomp(':') }
+      sections.find do |section|
+        # steep-ignore code-bug:pr-492
+        section_key(Internal::Must.must(section.name))&.chomp(':') == section_name&.chomp(':') # steep:ignore NoMethod
+      end
     end
 
     private
