@@ -182,7 +182,8 @@ class TestMvSubcommand < ClassTest
 
   # @return [void]
   def expect_to_objects_pulled
-    return if from_section_name == :all_sections # not implemented yet
+    # run raises NotImplementedError before looking these up
+    return if from_section_name == :all_sections
 
     expect_project_pulled(to_workspace_name, to_project_name, to_project)
     expect_section_pulled(to_workspace_name, to_project_name, to_section_name, to_section)
