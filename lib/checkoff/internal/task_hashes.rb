@@ -7,6 +7,7 @@ module Checkoff
     class TaskHashes
       # @param task [Asana::Resources::Task]
       # @return [Hash]
+      # @rbs return: Checkoff::Internal::TaskHashes::task_hash
       def task_to_h(task)
         # @type [Hash{String => Object}]
         task_hash = task.to_h
@@ -45,6 +46,7 @@ module Checkoff
       end
 
       # @param task_hash [Hash{String => Object}]
+      # @rbs task_hash: Checkoff::Internal::TaskHashes::task_hash
       # @param memberships [Array<Hash>]
       #
       # @return [void]
@@ -63,6 +65,7 @@ module Checkoff
       end
 
       # @param task_hash [Hash{String => Object}]
+      # @rbs task_hash: Checkoff::Internal::TaskHashes::task_hash
       # @return [Hash{String => Object}]
       def assignee_hash(task_hash)
         assignee = task_hash.fetch('assignee')
@@ -71,36 +74,31 @@ module Checkoff
         assignee
       end
 
-      # @param task_hash [Hash{String => Object}]
-      # @rbs task_hash: { "unwrapped" => Hash[String, untyped] }
-      # @param resource [String]
       # @param memberships [Array<Hash>]
+      # @rbs memberships: Array[Checkoff::Internal::TaskHashes::membership]
+      # @param resource [String]
       # @param key [String]
       #
-      # @return [void]
-      def unwrap_memberships(task_hash, memberships, resource, key)
-        # @type [Hash{String => Object}]
-        unwrapped = task_hash.fetch('unwrapped') #: Hash[String, untyped]
-        unwrapped["membership_by_#{resource}_#{key}"] = memberships.group_by do |membership|
-          membership[resource][key]
-        end.transform_values(&:first)
+      # @return [Hash{String => Hash}]
+      # @rbs return: Hash[String | Symbol, Checkoff::Internal::TaskHashes::membership]
+      def memberships_by(memberships, resource, key)
+        grouped = memberships.group_by { |membership| membership.fetch(resource).fetch(key) }
+        grouped.transform_values { |group| group.fetch(0) }
       end
 
       # @param task_hash [Hash{String => Object}]
+      # @rbs task_hash: Checkoff::Internal::TaskHashes::task_hash
       # @return [void]
       def unwrap_all_memberships(task_hash)
         # @type [Array<Hash{String => Object}>]
         memberships = task_hash.fetch('memberships', []).dup
-        # steep-ignore tool-limitation:pr-360
-        add_user_task_list(task_hash, memberships) # steep:ignore ArgumentTypeMismatch
-        # steep-ignore tool-limitation:pr-360
-        unwrap_memberships(task_hash, memberships, 'section', 'gid') # steep:ignore ArgumentTypeMismatch
-        # steep-ignore tool-limitation:pr-360
-        unwrap_memberships(task_hash, memberships, 'section', 'name') # steep:ignore ArgumentTypeMismatch
-        # steep-ignore tool-limitation:pr-360
-        unwrap_memberships(task_hash, memberships, 'project', 'gid') # steep:ignore ArgumentTypeMismatch
-        # steep-ignore tool-limitation:pr-360
-        unwrap_memberships(task_hash, memberships, 'project', 'name') # steep:ignore ArgumentTypeMismatch
+        add_user_task_list(task_hash, memberships)
+        # @type [Hash{String => Object}]
+        unwrapped = task_hash.fetch('unwrapped')
+        unwrapped['membership_by_section_gid'] = memberships_by(memberships, 'section', 'gid')
+        unwrapped['membership_by_section_name'] = memberships_by(memberships, 'section', 'name')
+        unwrapped['membership_by_project_gid'] = memberships_by(memberships, 'project', 'gid')
+        unwrapped['membership_by_project_name'] = memberships_by(memberships, 'project', 'name')
       end
     end
   end

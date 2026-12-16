@@ -289,6 +289,7 @@ module Checkoff
     # @param task [Asana::Resources::Task]
     #
     # @return [Hash]
+    # @rbs return: Checkoff::Internal::TaskHashes::task_hash
     def task_to_h(task)
       task_hashes.task_to_h(task)
     end

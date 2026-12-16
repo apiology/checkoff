@@ -1,0 +1,51 @@
+module Checkoff
+  module Internal
+    class TaskHashes
+      type membership = Hash[String, Hash[String, String | Symbol]]
+
+      type unwrapped = {
+        ?"custom_fields" => Hash[String, Asana::Resources::custom_field_value],
+        ?"membership_by_section_gid" => Hash[String | Symbol, membership],
+        ?"membership_by_section_name" => Hash[String | Symbol, membership],
+        ?"membership_by_project_gid" => Hash[String | Symbol, membership],
+        ?"membership_by_project_name" => Hash[String | Symbol, membership]
+      }
+
+      # Asana::Resources::task_data plus the keys TaskHashes#task_to_h adds
+      type task_hash = {
+        "gid" => String,
+        ?"resource_type" => String,
+        ?"resource_subtype" => String,
+        ?"name" => String,
+        ?"assignee" => Hash[String, String]?,
+        ?"assignee_status" => String?,
+        ?"assignee_section" => Hash[String, String]?,
+        ?"completed" => bool,
+        ?"completed_at" => String?,
+        ?"created_at" => String,
+        ?"custom_fields" => Array[Asana::Resources::custom_field_value],
+        ?"dependencies" => Array[Hash[String, String]],
+        ?"dependents" => Array[Hash[String, String]],
+        ?"due_at" => String?,
+        ?"due_on" => String?,
+        ?"external" => Hash[String, String]?,
+        ?"followers" => Array[Hash[String, String]],
+        ?"html_notes" => String,
+        ?"is_rendered_as_separator" => bool,
+        ?"memberships" => Array[Hash[String, Hash[String, String]]],
+        ?"modified_at" => String,
+        ?"notes" => String,
+        ?"num_subtasks" => Integer,
+        ?"parent" => Hash[String, String]?,
+        ?"permalink_url" => String,
+        ?"projects" => Array[Hash[String, String]],
+        ?"start_at" => String?,
+        ?"start_on" => String?,
+        ?"tags" => Array[Hash[String, String]],
+        ?"workspace" => Hash[String, String],
+        ?"unwrapped" => unwrapped,
+        ?"task" => String
+      }
+    end
+  end
+end

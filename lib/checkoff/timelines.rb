@@ -150,6 +150,7 @@ module Checkoff
     private
 
     # @param task_data [Hash{String => Object}]
+    # @rbs task_data: Checkoff::Internal::TaskHashes::task_hash
     # @param section [Asana::Resources::Section]
     #
     # @return [Boolean]
@@ -162,11 +163,9 @@ module Checkoff
 
       # @type [Array<Hash{String => String}>]
       dependencies = task_data.fetch('dependencies')
-      # steep-ignore tool-limitation:pr-360
-      return false if dependencies.empty? # steep:ignore NoMethod
+      return false if dependencies.empty?
 
-      # steep-ignore tool-limitation:pr-360
-      dependencies.any? do |dependency| # steep:ignore NoMethod
+      dependencies.any? do |dependency|
         dependency.fetch('gid') == previous_section_last_milestone.gid
       end
     end
