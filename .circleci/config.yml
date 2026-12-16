@@ -100,6 +100,11 @@ commands:
             PATH="$(pwd)/bin:${PATH}"
             export PATH
 
+            # A fallback rbenv cache key can restore gems installed from
+            # another Gemfile.lock along with a Gemfile.lock.installed
+            # newer than this checkout's commit-time mtimes.
+            cmp -s Gemfile.lock .make/installed_Gemfile.lock || rm -f Gemfile.lock.installed
+            cp Gemfile.lock .make/installed_Gemfile.lock
             './fix.sh'
       - store_artifacts:
           path: /tmp/fix_sh_timing.log
@@ -115,6 +120,7 @@ commands:
           key: rbenv-v6-{{ checksum "/tmp/solargraph_revision" }}-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum "Makefile" }}-{{ checksum ".circleci/config.yml" }}-{{ checksum ".ruby-version" }} # yamllint disable-line rule:line-length
           paths:
             - "Gemfile.lock.installed"
+            - ".make/installed_Gemfile.lock"
             - 'vendor/.keep'
             - "vendor/bundle"
             - "/home/circleci/.rbenv"
