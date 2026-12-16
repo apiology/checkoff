@@ -20,7 +20,7 @@ module Checkoff
 
           out = nil
 
-          %w[due_date start_date completion_date].each do |prefix|
+          %w[due_date start_date completion_date modification_date].each do |prefix|
             next unless date_url_params.key? "#{prefix}.operator"
             raise 'Teach me how to handle simultaneous date parameters' unless out.nil?
 
@@ -75,6 +75,7 @@ module Checkoff
           'due_date' => 'due_on',
           'start_date' => 'start_on',
           'completion_date' => 'completed_on',
+          'modification_date' => 'modified_on',
         }.freeze
         private_constant :API_PREFIX
 

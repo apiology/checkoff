@@ -164,8 +164,9 @@ module Checkoff
                     only_uncompleted: true)
       all_options = projects.task_options(extra_fields:,
                                           only_uncompleted:)
+      no_options = {} #: Hash[Symbol, untyped]
       # @type [Hash]
-      options = all_options.fetch(:options) { {} }
+      options = all_options.fetch(:options) { no_options }
       options[:completed_since] = all_options[:completed_since] unless all_options[:completed_since].nil?
       client.tasks.find_by_id(task_gid, options:)
     rescue Asana::Errors::NotFound => e
@@ -187,6 +188,20 @@ module Checkoff
       @asana_task.create(client,
                          assignee: assignee_gid,
                          workspace: workspace_gid, name:)
+    end
+
+    # Change fields on an existing task.  Asana rejects a request
+    # setting both due_on and due_at.
+    #
+    # @param task_gid [String]
+    # @param due_on [Date, nil]
+    # @param due_at [Time, ActiveSupport::TimeWithZone, nil]
+    # @param completed [Boolean, nil]
+    #
+    # @return [Asana::Resources::Task]
+    def update_task(task_gid, due_on: nil, due_at: nil, completed: nil)
+      data = { due_on: due_on&.iso8601, due_at: due_at&.utc&.iso8601, completed: }.compact
+      client.tasks.update_task(task_gid:, **data)
     end
 
     # Return user-accessible URL for a task

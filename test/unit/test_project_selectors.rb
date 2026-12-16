@@ -33,6 +33,23 @@ class TestProjectSelectors < ClassTest
   end
 
   # @return [void]
+  def test_filter_via_custom_field_value_contains_any_value_unset_enum_false
+    custom_field = {
+      'name' => 'Project attributes',
+      'resource_subtype' => 'enum',
+      'enum_value' => nil,
+    }
+    project_selectors = get_test_object(Checkoff::ProjectSelectors) do
+      mocks[:custom_fields] = Checkoff::CustomFields.new(client:)
+      project.expects(:custom_fields).returns([custom_field])
+    end
+
+    refute(project_selectors.filter_via_project_selector(project,
+                                                         [:custom_field_value_contains_any_value?, 'Project attributes',
+                                                          ['timeline']]))
+  end
+
+  # @return [void]
   def test_filter_via_custom_field_values_contain_any_value_true
     custom_field = {
       'name' => 'Project attributes',

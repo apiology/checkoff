@@ -5,107 +5,93 @@
 # Please instead update this file by running `bin/tapioca gem cache_method`.
 
 
-# source://cache_method//lib/cache_method/config.rb#3
+# pkg:gem/cache_method#lib/cache_method/config.rb:3
 module CacheMethod
   class << self
-    # source://cache_method//lib/cache_method.rb#12
+    # pkg:gem/cache_method#lib/cache_method.rb:12
     def config; end
 
-    # source://cache_method//lib/cache_method.rb#55
+    # pkg:gem/cache_method#lib/cache_method.rb:55
     def digest(obj); end
 
-    # source://cache_method//lib/cache_method.rb#18
+    # pkg:gem/cache_method#lib/cache_method.rb:18
     def klass_name(obj); end
 
-    # source://cache_method//lib/cache_method.rb#22
+    # pkg:gem/cache_method#lib/cache_method.rb:22
     def method_delimiter(obj); end
 
-    # source://cache_method//lib/cache_method.rb#26
+    # pkg:gem/cache_method#lib/cache_method.rb:26
     def method_signature(obj, method_id); end
 
-    # source://cache_method//lib/cache_method.rb#30
+    # pkg:gem/cache_method#lib/cache_method.rb:30
     def resolve_cache_key(obj); end
   end
 end
 
-# source://cache_method//lib/cache_method.rb#10
+# pkg:gem/cache_method#lib/cache_method.rb:10
 CacheMethod::CACHE_KEY_JOINER = T.let(T.unsafe(nil), String)
 
-# source://cache_method//lib/cache_method/cached_result.rb#2
+# pkg:gem/cache_method#lib/cache_method/cached_result.rb:2
 class CacheMethod::CachedResult
-  # @return [CachedResult] a new instance of CachedResult
-  #
-  # source://cache_method//lib/cache_method/cached_result.rb#3
-  def initialize(obj, method_id, original_method_id, ttl, args, &blk); end
+  # pkg:gem/cache_method#lib/cache_method/cached_result.rb:3
+  def initialize(obj, method_id, original_method_id, ttl, args, kwargs, &blk); end
 
-  # Returns the value of attribute args.
-  #
-  # source://cache_method//lib/cache_method/cached_result.rb#19
+  # pkg:gem/cache_method#lib/cache_method/cached_result.rb:21
   def args; end
 
-  # Returns the value of attribute args_digest.
-  #
-  # source://cache_method//lib/cache_method/cached_result.rb#20
+  # pkg:gem/cache_method#lib/cache_method/cached_result.rb:23
   def args_digest; end
 
-  # Returns the value of attribute blk.
-  #
-  # source://cache_method//lib/cache_method/cached_result.rb#21
+  # pkg:gem/cache_method#lib/cache_method/cached_result.rb:25
   def blk; end
 
-  # @return [Boolean]
-  #
-  # source://cache_method//lib/cache_method/cached_result.rb#45
+  # pkg:gem/cache_method#lib/cache_method/cached_result.rb:49
   def exist?; end
 
   # Store things wrapped in an Array so that nil is accepted
   #
-  # source://cache_method//lib/cache_method/cached_result.rb#25
+  # pkg:gem/cache_method#lib/cache_method/cached_result.rb:29
   def fetch; end
 
-  # Returns the value of attribute method_id.
-  #
-  # source://cache_method//lib/cache_method/cached_result.rb#16
+  # pkg:gem/cache_method#lib/cache_method/cached_result.rb:22
+  def kwargs; end
+
+  # pkg:gem/cache_method#lib/cache_method/cached_result.rb:24
+  def kwargs_digest; end
+
+  # pkg:gem/cache_method#lib/cache_method/cached_result.rb:18
   def method_id; end
 
-  # Returns the value of attribute method_signature.
-  #
-  # source://cache_method//lib/cache_method/cached_result.rb#17
+  # pkg:gem/cache_method#lib/cache_method/cached_result.rb:19
   def method_signature; end
 
-  # Returns the value of attribute obj.
-  #
-  # source://cache_method//lib/cache_method/cached_result.rb#15
+  # pkg:gem/cache_method#lib/cache_method/cached_result.rb:17
   def obj; end
 
-  # Returns the value of attribute original_method_id.
-  #
-  # source://cache_method//lib/cache_method/cached_result.rb#18
+  # pkg:gem/cache_method#lib/cache_method/cached_result.rb:20
   def original_method_id; end
 
-  # Returns the value of attribute ttl.
-  #
-  # source://cache_method//lib/cache_method/cached_result.rb#22
+  # pkg:gem/cache_method#lib/cache_method/cached_result.rb:26
   def ttl; end
 
   private
 
-  # source://cache_method//lib/cache_method/cached_result.rb#51
+  # pkg:gem/cache_method#lib/cache_method/cached_result.rb:55
   def cache_key; end
 
-  # source://cache_method//lib/cache_method/cached_result.rb#59
+  # pkg:gem/cache_method#lib/cache_method/cached_result.rb:63
   def current_generation; end
 
-  # source://cache_method//lib/cache_method/cached_result.rb#65
+  # pkg:gem/cache_method#lib/cache_method/cached_result.rb:69
   def get_wrapped; end
 
-  # source://cache_method//lib/cache_method/cached_result.rb#69
+  # pkg:gem/cache_method#lib/cache_method/cached_result.rb:73
   def set_wrapped; end
 end
 
 # All Classes (but not instances), get the <tt>.cache_method</tt> method.
 #
-# source://cache_method//lib/cache_method.rb#81
+# pkg:gem/cache_method#lib/cache_method.rb:81
 module CacheMethod::ClassMethods
   # Cache a method. TTL in seconds, defaults to whatever's in CacheMethod.config.default_ttl
   #
@@ -121,7 +107,7 @@ module CacheMethod::ClassMethods
   #       cache_method :get_latest_entries
   #     end
   #
-  # source://cache_method//lib/cache_method.rb#95
+  # pkg:gem/cache_method#lib/cache_method.rb:95
   def cache_method(method_id, ttl = T.unsafe(nil)); end
 
   # Clear a cache method once another method is called. Useful in situations where
@@ -139,7 +125,7 @@ module CacheMethod::ClassMethods
   #       cache_method_clear_on :update_entries, :get_latest_entries
   #     end
   #
-  # source://cache_method//lib/cache_method.rb#117
+  # pkg:gem/cache_method#lib/cache_method.rb:117
   def cache_method_clear_on(method_id, cache_method_clear_id); end
 end
 
@@ -151,14 +137,12 @@ end
 #
 # You'd probably put this in your Rails config/initializers, for example.
 #
-# source://cache_method//lib/cache_method/config.rb#11
+# pkg:gem/cache_method#lib/cache_method/config.rb:11
 class CacheMethod::Config
-  # @return [Config] a new instance of Config
-  #
-  # source://cache_method//lib/cache_method/config.rb#13
+  # pkg:gem/cache_method#lib/cache_method/config.rb:13
   def initialize; end
 
-  # source://cache_method//lib/cache_method/config.rb#75
+  # pkg:gem/cache_method#lib/cache_method/config.rb:75
   def default_generational_ttl; end
 
   # TTL for method generational caches. Defaults to 0 (never).
@@ -166,10 +150,10 @@ class CacheMethod::Config
   # Example:
   #     CacheMethod.config.default_generational_ttl = 120 # seconds
   #
-  # source://cache_method//lib/cache_method/config.rb#71
+  # pkg:gem/cache_method#lib/cache_method/config.rb:71
   def default_generational_ttl=(seconds); end
 
-  # source://cache_method//lib/cache_method/config.rb#63
+  # pkg:gem/cache_method#lib/cache_method/config.rb:63
   def default_ttl; end
 
   # TTL for method caches. Defaults to 24 hours or 86,400 seconds.
@@ -177,7 +161,7 @@ class CacheMethod::Config
   # Example:
   #     CacheMethod.config.default_ttl = 120 # seconds
   #
-  # source://cache_method//lib/cache_method/config.rb#59
+  # pkg:gem/cache_method#lib/cache_method/config.rb:59
   def default_ttl=(seconds); end
 
   # Whether to use "generational" caching. Default is true.
@@ -187,15 +171,13 @@ class CacheMethod::Config
   #
   # Set to false if you just flush everything and don't need to selectively flush particular methods
   #
-  # source://cache_method//lib/cache_method/config.rb#23
+  # pkg:gem/cache_method#lib/cache_method/config.rb:23
   def generational=(boolean); end
 
-  # @return [Boolean]
-  #
-  # source://cache_method//lib/cache_method/config.rb#27
+  # pkg:gem/cache_method#lib/cache_method/config.rb:27
   def generational?; end
 
-  # source://cache_method//lib/cache_method/config.rb#49
+  # pkg:gem/cache_method#lib/cache_method/config.rb:49
   def storage; end
 
   # Storage for the cache.
@@ -213,58 +195,48 @@ class CacheMethod::Config
   # Example:
   #     CacheMethod.config.storage = Memcached.new '127.0.0.1:11211'
   #
-  # source://cache_method//lib/cache_method/config.rb#45
+  # pkg:gem/cache_method#lib/cache_method/config.rb:45
   def storage=(storage = T.unsafe(nil)); end
 end
 
-# source://cache_method//lib/cache_method/generation.rb#2
+# pkg:gem/cache_method#lib/cache_method/generation.rb:2
 class CacheMethod::Generation
-  # @return [Generation] a new instance of Generation
-  #
-  # source://cache_method//lib/cache_method/generation.rb#3
+  # pkg:gem/cache_method#lib/cache_method/generation.rb:3
   def initialize(obj, method_id); end
 
-  # source://cache_method//lib/cache_method/generation.rb#14
+  # pkg:gem/cache_method#lib/cache_method/generation.rb:14
   def fetch; end
 
-  # source://cache_method//lib/cache_method/generation.rb#24
+  # pkg:gem/cache_method#lib/cache_method/generation.rb:24
   def mark_passing; end
 
-  # Returns the value of attribute method_id.
-  #
-  # source://cache_method//lib/cache_method/generation.rb#11
+  # pkg:gem/cache_method#lib/cache_method/generation.rb:11
   def method_id; end
 
-  # Returns the value of attribute method_signature.
-  #
-  # source://cache_method//lib/cache_method/generation.rb#12
+  # pkg:gem/cache_method#lib/cache_method/generation.rb:12
   def method_signature; end
 
-  # Returns the value of attribute obj.
-  #
-  # source://cache_method//lib/cache_method/generation.rb#10
+  # pkg:gem/cache_method#lib/cache_method/generation.rb:10
   def obj; end
 
   private
 
-  # source://cache_method//lib/cache_method/generation.rb#30
+  # pkg:gem/cache_method#lib/cache_method/generation.rb:30
   def cache_key; end
 
-  # source://cache_method//lib/cache_method/generation.rb#38
+  # pkg:gem/cache_method#lib/cache_method/generation.rb:38
   def get; end
 
-  # source://cache_method//lib/cache_method/generation.rb#42
+  # pkg:gem/cache_method#lib/cache_method/generation.rb:42
   def set; end
 end
 
 # All Objects, including instances and Classes, get the <tt>#cache_method_clear</tt> method.
 #
-# source://cache_method//lib/cache_method.rb#60
+# pkg:gem/cache_method#lib/cache_method.rb:60
 module CacheMethod::InstanceMethods
-  # @return [Boolean]
-  #
-  # source://cache_method//lib/cache_method.rb#75
-  def cache_method_cached?(method_id, *args); end
+  # pkg:gem/cache_method#lib/cache_method.rb:75
+  def cache_method_cached?(method_id, *args, **kwargs); end
 
   # Clear the cache for a particular method.
   #
@@ -273,11 +245,11 @@ module CacheMethod::InstanceMethods
   # Example:
   #     my_blog.cache_method_clear :get_latest_entries
   #
-  # source://cache_method//lib/cache_method.rb#67
+  # pkg:gem/cache_method#lib/cache_method.rb:67
   def cache_method_clear(method_id); end
 end
 
-# source://cache_method//lib/cache_method.rb#9
+# pkg:gem/cache_method#lib/cache_method.rb:9
 CacheMethod::MUTEX = T.let(T.unsafe(nil), Thread::Mutex)
 
 class Class < ::Module; end

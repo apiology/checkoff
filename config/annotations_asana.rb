@@ -83,7 +83,7 @@
 #         def start_on; end
 #         # @return [String,nil]
 #         def modified_at; end
-#         # @return [String,nil]
+#         # @return [String]
 #         def name; end
 #         # @return [Hash<String, String>, nil]
 #         def assignee; end
@@ -115,7 +115,7 @@
 #       class Story
 #         # @return [String,nil]
 #         def resource_subtype; end
-#         # @return [String,nil]
+#         # @return [String]
 #         def created_at; end
 #       end
 #       class Section
@@ -123,7 +123,7 @@
 #         def name; end
 #       end
 #       class Project
-#         # @return [String,nil]
+#         # @return [String]
 #         def name; end
 #         # @return [String,nil]
 #         def due_date; end
@@ -247,6 +247,11 @@
 #                       per_page: 20,
 #                       modified_since: nil,
 #                       options: {}); end
+#         # @param task_gid [String]
+#         # @param options [Hash] the request I/O options.
+#         # @param data [Hash] the fields to change
+#         # @return [Asana::Resources::Task]
+#         def update_task(task_gid:, options: {}, **data); end
 #       end
 #       class Workspace
 #         # @return [Asana::Resources::Collection<Asana::Resources::Workspace>]
