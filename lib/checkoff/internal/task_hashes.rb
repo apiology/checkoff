@@ -72,6 +72,7 @@ module Checkoff
       end
 
       # @param task_hash [Hash{String => Object}]
+      # @rbs task_hash: { "unwrapped" => Hash[String, untyped] }
       # @param resource [String]
       # @param memberships [Array<Hash>]
       # @param key [String]
@@ -79,9 +80,8 @@ module Checkoff
       # @return [void]
       def unwrap_memberships(task_hash, memberships, resource, key)
         # @type [Hash{String => Object}]
-        unwrapped = task_hash.fetch('unwrapped')
-        # steep-ignore tool-limitation:pr-360
-        unwrapped["membership_by_#{resource}_#{key}"] = memberships.group_by do |membership| # steep:ignore NoMethod
+        unwrapped = task_hash.fetch('unwrapped') #: Hash[String, untyped]
+        unwrapped["membership_by_#{resource}_#{key}"] = memberships.group_by do |membership|
           membership[resource][key]
         end.transform_values(&:first)
       end
