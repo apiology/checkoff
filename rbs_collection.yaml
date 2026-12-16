@@ -18,6 +18,15 @@ path: .gem_rbs_collection
 #   - name: GEM_NAME
 #     ignore: true
 gems:
+  # Record types for Asana API data, from draft
+  # apiology/gem_rbs_collection#32
+  - name: asana
+    source:
+      type: git
+      name: apiology/gem_rbs_collection
+      remote: https://github.com/apiology/gem_rbs_collection.git
+      revision: asana-record-types
+      repo_dir: gems
   # Steep comes from a git checkout, whose sig/ (excluded from the
   # released gem) re-declares language_server-protocol constants;
   # checkoff calls no Steep API.

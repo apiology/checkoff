@@ -25,9 +25,9 @@ gems:
   version: '0.10'
   source:
     type: git
-    name: ruby/gem_rbs_collection
-    revision: 87a6df7f2372320096166b9c7cc75029a00c68db
-    remote: https://github.com/ruby/gem_rbs_collection.git
+    name: apiology/gem_rbs_collection
+    revision: ca8db82b680734ab54d8749368b2e12d04f400b6
+    remote: https://github.com/apiology/gem_rbs_collection.git
     repo_dir: gems
 - name: ast
   version: '2.4'
