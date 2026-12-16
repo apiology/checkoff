@@ -471,7 +471,6 @@ class TestSections < BaseAsana
     expect_sections_client_pulled
     expect_project_sections_pulled(a_gid, [section_1])
     section_1.expects(:name).returns(nil)
-    section_1.expects(:gid).returns('123')
   end
 
   # @return [void]
@@ -483,7 +482,7 @@ class TestSections < BaseAsana
       sections.tasks('Workspace 1', a_name, 'Section 1')
     end
 
-    assert_equal('Section 123 has no name', e.message)
+    assert_equal('Passed nil into must', e.message)
   end
 
   # @return [void]

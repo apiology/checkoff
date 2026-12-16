@@ -636,9 +636,9 @@ class TestTasks < BaseAsana
       workspaces.expects(:default_workspace).returns(default_workspace)
       default_workspace.expects(:name).returns(nil)
     end
-    e = assert_raises(RuntimeError) { tasks.in_portfolio_named?(task, 'portfolio name') }
+    e = assert_raises(TypeError) { tasks.in_portfolio_named?(task, 'portfolio name') }
 
-    assert_equal('Default workspace has no name', e.message)
+    assert_equal('Passed nil into must', e.message)
   end
 
   # @return [void]

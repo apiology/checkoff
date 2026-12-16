@@ -11,6 +11,7 @@ require_relative 'internal/task_hashes'
 require_relative 'internal/memberships'
 require_relative 'internal/logging'
 require_relative 'internal/thread_local'
+require_relative 'internal/must'
 require 'asana'
 
 module Checkoff
@@ -307,7 +308,7 @@ module Checkoff
     # @return [Boolean]
     def in_portfolio_named?(task,
                             portfolio_name,
-                            workspace_name: default_workspace_name)
+                            workspace_name: Internal::Must.must(@workspaces.default_workspace.name))
       portfolio_projects = @portfolios.projects_in_portfolio(workspace_name, portfolio_name)
       memberships.memberships_or_raise(task).any? do |membership|
         project_gid = membership.fetch('project').fetch('gid')
@@ -323,7 +324,7 @@ module Checkoff
     # @return [Boolean]
     def in_portfolio_more_than_once?(task,
                                      portfolio_name,
-                                     workspace_name: default_workspace_name)
+                                     workspace_name: Internal::Must.must(@workspaces.default_workspace.name))
       portfolio_projects = @portfolios.projects_in_portfolio(workspace_name, portfolio_name)
       portfolio_project_gids = portfolio_projects.map(&:gid)
       seen = false
@@ -343,14 +344,6 @@ module Checkoff
     end
 
     private
-
-    # @return [String]
-    def default_workspace_name
-      name = @workspaces.default_workspace.name
-      raise 'Default workspace has no name' if name.nil?
-
-      name
-    end
 
     # @return [Checkoff::Internal::TaskTiming]
     def task_timing

@@ -177,11 +177,11 @@ class TestProjectSelectors < ClassTest
       project.expects(:to_h).returns({})
       workspaces.expects(:default_workspace).returns(workspace)
     end
-    e = assert_raises(RuntimeError) do
+    e = assert_raises(TypeError) do
       project_selectors.filter_via_project_selector(project, [:in_portfolio_named?, 'My Portfolio'])
     end
 
-    assert_equal('No workspace name found', e.message)
+    assert_equal('Passed nil into must', e.message)
   end
 
   # @param matching_project_name [String]

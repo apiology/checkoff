@@ -6,6 +6,7 @@ require 'forwardable'
 require 'cache_method'
 require_relative 'internal/config_loader'
 require_relative 'internal/memberships'
+require_relative 'internal/must'
 require_relative 'workspaces'
 require_relative 'clients'
 
@@ -68,7 +69,8 @@ module Checkoff
     # @return [Boolean]
     def last_task_milestone_depends_on_this_task?(task, limit_to_portfolio_name: nil)
       unless limit_to_portfolio_name.nil?
-        limit_to_projects = @portfolios.projects_in_portfolio(default_workspace_name, limit_to_portfolio_name)
+        limit_to_projects = @portfolios.projects_in_portfolio(Internal::Must.must(@workspaces.default_workspace.name),
+                                                              limit_to_portfolio_name)
       end
 
       all_dependent_task_gids = nil
@@ -102,7 +104,8 @@ module Checkoff
     # @return [Boolean]
     def any_milestone_depends_on_this_task?(task, limit_to_portfolio_name: nil)
       unless limit_to_portfolio_name.nil?
-        limit_to_projects = @portfolios.projects_in_portfolio(default_workspace_name, limit_to_portfolio_name)
+        limit_to_projects = @portfolios.projects_in_portfolio(Internal::Must.must(@workspaces.default_workspace.name),
+                                                              limit_to_portfolio_name)
       end
 
       all_dependent_milestones = nil
@@ -145,14 +148,6 @@ module Checkoff
     end
 
     private
-
-    # @return [String]
-    def default_workspace_name
-      name = @workspaces.default_workspace.name
-      raise 'Default workspace has no name' if name.nil?
-
-      name
-    end
 
     # @param task_data [Hash{String => Object}]
     # @param section [Asana::Resources::Section]

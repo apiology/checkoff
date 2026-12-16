@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative 'project/function_evaluator'
+require_relative '../must'
 
 module Checkoff
   module SelectorClasses
@@ -57,9 +58,7 @@ module Checkoff
           # raw data either way
           workspace_name ||= project.to_h.dig('workspace', 'name')
           workspace_name ||= workspaces.default_workspace.name
-          raise 'No workspace name found' if workspace_name.nil?
-
-          matching_projects = portfolios.projects_in_portfolio(workspace_name, portfolio_name,
+          matching_projects = portfolios.projects_in_portfolio(Internal::Must.must(workspace_name), portfolio_name,
                                                                extra_project_fields:)
           matching_projects.any? { |p| p.name == project.name }
         end

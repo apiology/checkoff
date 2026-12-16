@@ -7,6 +7,7 @@ require_relative 'clients'
 require_relative 'my_tasks'
 require_relative 'internal/logging'
 require_relative 'internal/memberships'
+require_relative 'internal/must'
 
 module Checkoff
   # Query different sections of Asana projects
@@ -228,12 +229,7 @@ module Checkoff
 
       sections = sections_or_raise(workspace_name, project_name,
                                    extra_fields: extra_section_fields)
-      sections.find do |section|
-        name = section.name
-        raise TypeError, "Section #{section.gid} has no name" if name.nil?
-
-        section_key(name)&.chomp(':') == section_name&.chomp(':')
-      end
+      sections.find { |section| section_key(Internal::Must.must(section.name))&.chomp(':') == section_name&.chomp(':') }
     end
 
     private
