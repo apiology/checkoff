@@ -283,14 +283,13 @@ module Checkoff
 
           return false if custom_field.nil?
 
-          # @type [Integer, nil]
+          # @type [Integer, Float, nil]
           estimate_minutes = custom_field.fetch('number_value')
 
           # no estimate set
           return false if estimate_minutes.nil?
 
-          # steep-ignore tool-limitation:pr-360
-          estimate_hours = estimate_minutes / 60.0 # steep:ignore NoMethod
+          estimate_hours = estimate_minutes / 60.0
 
           allocated_hours = calculate_allocated_hours(task)
 
