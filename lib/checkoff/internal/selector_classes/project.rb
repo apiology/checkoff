@@ -53,10 +53,7 @@ module Checkoff
         #
         # @return [Boolean]
         def evaluate(project, portfolio_name, workspace_name: nil, extra_project_fields: [])
-          # Asana::Resources::Project#workspace is the raw Hash, but a project
-          # nested in another resource wraps it in a Resource; to_h is the
-          # raw data either way
-          workspace_name ||= project.to_h.dig('workspace', 'name')
+          workspace_name ||= project.workspace&.fetch('name')
           workspace_name ||= workspaces.default_workspace.name
           matching_projects = portfolios.projects_in_portfolio(Internal::Must.must(workspace_name), portfolio_name,
                                                                extra_project_fields:)
