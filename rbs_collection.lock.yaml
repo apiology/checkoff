@@ -26,7 +26,7 @@ gems:
   source:
     type: git
     name: apiology/gem_rbs_collection
-    revision: ca8db82b680734ab54d8749368b2e12d04f400b6
+    revision: a25eac4fd2c1786d9e3ae6e72b304935c31bfda5
     remote: https://github.com/apiology/gem_rbs_collection.git
     repo_dir: gems
 - name: ast
