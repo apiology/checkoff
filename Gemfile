@@ -25,7 +25,7 @@ group :development, :test do
   gem 'rspec'
   gem 'sord', # ['>= 6.0.0'] # ,
       github: 'apiology/sord',
-      branch: 'sord-integration-2026-09-01'
+      branch: 'sord-integration-2026-10-19'
   #   path: '../sord'
   # ensure version with branch coverage
   gem 'simplecov', ['>=0.18.0']
@@ -84,3 +84,10 @@ gem 'asana',
     branch: 'checkoff_fixes'
 
 # gem 'asana', path: '/Users/broz/src/ruby-asana'
+
+# cache_method 0.2.7 passes keyword arguments to cached methods as a
+# positional Hash on Ruby 3; see
+# https://github.com/seamusabshere/cache_method/pull/18
+gem 'cache_method',
+    git: 'https://github.com/apiology/cache_method',
+    branch: 'ruby_3_support'

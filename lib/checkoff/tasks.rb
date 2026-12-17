@@ -10,6 +10,7 @@ require_relative 'workspaces'
 require_relative 'internal/config_loader'
 require_relative 'internal/task_timing'
 require_relative 'internal/task_hashes'
+require_relative 'internal/memberships'
 require_relative 'internal/logging'
 require_relative 'internal/thread_local'
 require 'asana'
@@ -163,8 +164,9 @@ module Checkoff
                     only_uncompleted: true)
       all_options = projects.task_options(extra_fields:,
                                           only_uncompleted:)
+      no_options = {} #: Hash[Symbol, untyped]
       # @type [Hash]
-      options = all_options.fetch(:options) { {} }
+      options = all_options.fetch(:options) { no_options }
       options[:completed_since] = all_options[:completed_since] unless all_options[:completed_since].nil?
       client.tasks.find_by_id(task_gid, options:)
     rescue Asana::Errors::NotFound => e
@@ -186,6 +188,20 @@ module Checkoff
       @asana_task.create(client,
                          assignee: assignee_gid,
                          workspace: workspace_gid, name:)
+    end
+
+    # Change fields on an existing task.  Asana rejects a request
+    # setting both due_on and due_at.
+    #
+    # @param task_gid [String]
+    # @param due_on [Date, nil]
+    # @param due_at [Time, ActiveSupport::TimeWithZone, nil]
+    # @param completed [Boolean, nil]
+    #
+    # @return [Asana::Resources::Task]
+    def update_task(task_gid, due_on: nil, due_at: nil, completed: nil)
+      data = { due_on: due_on&.iso8601, due_at: due_at&.utc&.iso8601, completed: }.compact
+      client.tasks.update_task(task_gid:, **data)
     end
 
     # Return user-accessible URL for a task
@@ -297,7 +313,7 @@ module Checkoff
                             portfolio_name,
                             workspace_name: T.must(@workspaces.default_workspace.name))
       portfolio_projects = @portfolios.projects_in_portfolio(workspace_name, portfolio_name)
-      task.memberships.any? do |membership|
+      memberships.memberships_or_raise(task).any? do |membership|
         project_gid = membership.fetch('project').fetch('gid')
         portfolio_projects.any? { |portfolio_project| portfolio_project.gid == project_gid }
       end
@@ -315,7 +331,7 @@ module Checkoff
       portfolio_projects = @portfolios.projects_in_portfolio(workspace_name, portfolio_name)
       portfolio_project_gids = portfolio_projects.map(&:gid)
       seen = T.let(false, T::Boolean)
-      task.memberships.each do |membership|
+      memberships.memberships_or_raise(task).each do |membership|
         project_gid = membership.fetch('project').fetch('gid')
         next unless portfolio_project_gids.include?(project_gid)
         return true if seen
@@ -342,6 +358,11 @@ module Checkoff
     # @return [Checkoff::Internal::TaskHashes]
     def task_hashes
       @task_hashes ||= Checkoff::Internal::TaskHashes.new
+    end
+
+    # @return [Checkoff::Internal::Memberships]
+    def memberships
+      @memberships ||= Checkoff::Internal::Memberships.new
     end
 
     # @param workspace_name [String, Symbol]
