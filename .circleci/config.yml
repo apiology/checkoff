@@ -76,13 +76,25 @@ commands:
             - rbenv-v7-ruby<< parameters.ruby >>-{{ checksum "/tmp/solargraph_revision" }}-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}- # yamllint disable-line rule:line-length
             - rbenv-v7-ruby<< parameters.ruby >>-{{ checksum "/tmp/solargraph_revision" }}-{{ checksum "checkoff.gemspec" }}-
             - rbenv-v7-ruby<< parameters.ruby >>-{{ checksum "/tmp/solargraph_revision" }}-
+      - run:
+          # .ruby-version comes only from the rbenv cache; with none
+          # restored, checksumming it fails the key. An empty copy
+          # instead gives a key no saved marker has.
+          name: Copy Ruby version for the bundle install marker key
+          command: |
+            if [ -f .ruby-version ]
+            then
+              cp .ruby-version /tmp/ruby_version
+            else
+              : > /tmp/ruby_version
+            fi
       - restore_cache:
           # Only an exact match: a marker from another Gemfile.lock would
           # make make skip bundle install over gems a fallback rbenv
           # cache restored for that other lockfile.
           name: Restore bundle install marker
           keys:
-            - gemfile-lock-installed-v1-ruby<< parameters.ruby >>-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum ".ruby-version" }} # yamllint disable-line rule:line-length
+            - gemfile-lock-installed-v1-ruby<< parameters.ruby >>-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum "/tmp/ruby_version" }} # yamllint disable-line rule:line-length
       - restore_cache:
           # NOTE: bump the ruby-types-vN- prefix when YARD_OPTS changes in
           # the Makefile (see the comment there for why).
