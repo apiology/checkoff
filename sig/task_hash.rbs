@@ -1,65 +1,63 @@
 module Checkoff
-  module Internal
-    class TaskHashes
-      type membership = Hash[String, Hash[String, String | Symbol]]
+  class Tasks
+    type membership = Hash[String, Hash[String, String | Symbol]]
 
-      type unwrapped = {
-        ?"custom_fields" => Hash[String, Asana::Resources::custom_field_value],
-        ?"membership_by_section_gid" => Hash[String | Symbol, membership],
-        ?"membership_by_section_name" => Hash[String | Symbol, membership],
-        ?"membership_by_project_gid" => Hash[String | Symbol, membership],
-        ?"membership_by_project_name" => Hash[String | Symbol, membership]
-      }
+    type unwrapped = {
+      ?"custom_fields" => Hash[String, Asana::Resources::custom_field_value],
+      ?"membership_by_section_gid" => Hash[String | Symbol, membership],
+      ?"membership_by_section_name" => Hash[String | Symbol, membership],
+      ?"membership_by_project_gid" => Hash[String | Symbol, membership],
+      ?"membership_by_project_name" => Hash[String | Symbol, membership]
+    }
 
-      # Asana::Resources::task_data plus the keys TaskHashes#task_to_h adds
-      type task_hash = {
-        "gid" => String,
-        ?"resource_type" => String,
-        ?"resource_subtype" => String,
-        ?"name" => String,
-        ?"actual_time_minutes" => (Integer | Float)?,
-        ?"approval_status" => String,
-        ?"assigned_by" => Asana::Resources::compact?,
-        ?"assignee" => Asana::Resources::compact?,
-        ?"assignee_status" => String?,
-        ?"assignee_section" => Asana::Resources::compact?,
-        ?"completed" => bool,
-        ?"completed_at" => String?,
-        ?"completed_by" => Asana::Resources::compact?,
-        ?"created_at" => String,
-        ?"created_by" => Asana::Resources::compact,
-        ?"custom_fields" => Array[Asana::Resources::custom_field_value],
-        ?"custom_type" => Asana::Resources::compact?,
-        ?"custom_type_status_option" => Asana::Resources::compact?,
-        ?"dependencies" => Array[Asana::Resources::compact],
-        ?"dependents" => Array[Asana::Resources::compact],
-        ?"due_at" => String?,
-        ?"due_on" => String?,
-        ?"external" => Asana::Resources::external?,
-        ?"followers" => Array[Asana::Resources::compact],
-        ?"has_subtasks_date_mismatch" => bool,
-        ?"hearted" => bool,
-        ?"hearts" => Array[Asana::Resources::like],
-        ?"html_notes" => String,
-        ?"is_rendered_as_separator" => bool,
-        ?"liked" => bool,
-        ?"likes" => Array[Asana::Resources::like],
-        ?"memberships" => Array[Asana::Resources::task_membership],
-        ?"modified_at" => String,
-        ?"notes" => String,
-        ?"num_hearts" => Integer,
-        ?"num_likes" => Integer,
-        ?"num_subtasks" => Integer,
-        ?"parent" => Asana::Resources::compact?,
-        ?"permalink_url" => String,
-        ?"projects" => Array[Asana::Resources::compact],
-        ?"start_at" => String?,
-        ?"start_on" => String?,
-        ?"tags" => Array[Asana::Resources::compact],
-        ?"workspace" => Asana::Resources::compact,
-        ?"unwrapped" => unwrapped,
-        ?"task" => String
-      }
-    end
+    # Asana::Resources::task_data plus the keys Tasks#task_to_h adds
+    type task_hash = {
+      "gid" => String,
+      ?"resource_type" => String,
+      ?"resource_subtype" => String,
+      ?"name" => String,
+      ?"actual_time_minutes" => (Integer | Float)?,
+      ?"approval_status" => String,
+      ?"assigned_by" => Asana::Resources::compact?,
+      ?"assignee" => Asana::Resources::compact?,
+      ?"assignee_status" => String?,
+      ?"assignee_section" => Asana::Resources::compact?,
+      ?"completed" => bool,
+      ?"completed_at" => String?,
+      ?"completed_by" => Asana::Resources::compact?,
+      ?"created_at" => String,
+      ?"created_by" => Asana::Resources::compact,
+      ?"custom_fields" => Array[Asana::Resources::custom_field_value],
+      ?"custom_type" => Asana::Resources::compact?,
+      ?"custom_type_status_option" => Asana::Resources::compact?,
+      ?"dependencies" => Array[Asana::Resources::compact],
+      ?"dependents" => Array[Asana::Resources::compact],
+      ?"due_at" => String?,
+      ?"due_on" => String?,
+      ?"external" => Asana::Resources::external?,
+      ?"followers" => Array[Asana::Resources::compact],
+      ?"has_subtasks_date_mismatch" => bool,
+      ?"hearted" => bool,
+      ?"hearts" => Array[Asana::Resources::like],
+      ?"html_notes" => String,
+      ?"is_rendered_as_separator" => bool,
+      ?"liked" => bool,
+      ?"likes" => Array[Asana::Resources::like],
+      ?"memberships" => Array[Asana::Resources::task_membership],
+      ?"modified_at" => String,
+      ?"notes" => String,
+      ?"num_hearts" => Integer,
+      ?"num_likes" => Integer,
+      ?"num_subtasks" => Integer,
+      ?"parent" => Asana::Resources::compact?,
+      ?"permalink_url" => String,
+      ?"projects" => Array[Asana::Resources::compact],
+      ?"start_at" => String?,
+      ?"start_on" => String?,
+      ?"tags" => Array[Asana::Resources::compact],
+      ?"workspace" => Asana::Resources::compact,
+      ?"unwrapped" => unwrapped,
+      ?"task" => String
+    }
   end
 end

@@ -7,7 +7,7 @@ module Checkoff
     class TaskHashes
       # @param task [Asana::Resources::Task]
       # @return [Hash]
-      # @rbs return: Checkoff::Internal::TaskHashes::task_hash
+      # @rbs return: Checkoff::Tasks::task_hash
       def task_to_h(task)
         # @type [Hash{String => Object}]
         task_hash = task.to_h
@@ -46,7 +46,7 @@ module Checkoff
       end
 
       # @param task_hash [Hash{String => Object}]
-      # @rbs task_hash: Checkoff::Internal::TaskHashes::task_hash
+      # @rbs task_hash: Checkoff::Tasks::task_hash
       # @param memberships [Array<Hash>]
       #
       # @return [void]
@@ -65,7 +65,7 @@ module Checkoff
       end
 
       # @param task_hash [Hash{String => Object}]
-      # @rbs task_hash: Checkoff::Internal::TaskHashes::task_hash
+      # @rbs task_hash: Checkoff::Tasks::task_hash
       # @return [Hash{String => Object}]
       def assignee_hash(task_hash)
         assignee = task_hash.fetch('assignee')
@@ -75,19 +75,19 @@ module Checkoff
       end
 
       # @param memberships [Array<Hash>]
-      # @rbs memberships: Array[Checkoff::Internal::TaskHashes::membership]
+      # @rbs memberships: Array[Checkoff::Tasks::membership]
       # @param resource [String]
       # @param key [String]
       #
       # @return [Hash{String => Hash}]
-      # @rbs return: Hash[String | Symbol, Checkoff::Internal::TaskHashes::membership]
+      # @rbs return: Hash[String | Symbol, Checkoff::Tasks::membership]
       def memberships_by(memberships, resource, key)
         grouped = memberships.group_by { |membership| membership.fetch(resource).fetch(key) }
         grouped.transform_values { |group| group.fetch(0) }
       end
 
       # @param task_hash [Hash{String => Object}]
-      # @rbs task_hash: Checkoff::Internal::TaskHashes::task_hash
+      # @rbs task_hash: Checkoff::Tasks::task_hash
       # @return [void]
       def unwrap_all_memberships(task_hash)
         # @type [Array<Hash{String => Object}>]

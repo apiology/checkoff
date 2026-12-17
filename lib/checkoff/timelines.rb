@@ -150,7 +150,7 @@ module Checkoff
     private
 
     # @param task_data [Hash{String => Object}]
-    # @rbs task_data: Checkoff::Internal::TaskHashes::task_hash
+    # @rbs task_data: Checkoff::Tasks::task_hash
     # @param section [Asana::Resources::Section]
     #
     # @return [Boolean]
