@@ -40,8 +40,10 @@ require_relative '../../lib/checkoff'
 # responds_like_instance_of builds its responder via Class#allocate, which
 # MRI refuses for these classes (no heap representation to carve out --
 # their values are immediates or interned). responds_like takes a real
-# instance instead, so a literal value works directly.
+# instance instead, so a literal value works directly. Ruby 4.1 also
+# refuses Class.allocate, so Class takes an anonymous class.
 NON_ALLOCATABLE_EXAMPLES = {
+  Class => Class.new,
   Symbol => :placeholder,
   Integer => 0,
   Float => 0.0,
