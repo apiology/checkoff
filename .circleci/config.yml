@@ -115,7 +115,7 @@ commands:
             - restore_cache:
                 name: Look for this exact gem cache
                 keys:
-                  - gem-cache-saved-{{ checksum "/tmp/gem-cache-week" }}-rbenv-v6-{{ checksum "/tmp/solargraph_revision" }}-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum "Makefile" }}-{{ checksum ".circleci/config.yml" }} # yamllint disable-line rule:line-length
+                  - gem-cache-saved-{{ checksum "/tmp/gem-cache-week" }}-rbenv-v7-{{ checksum "/tmp/solargraph_revision" }}-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum "Makefile" }}-{{ checksum ".circleci/config.yml" }} # yamllint disable-line rule:line-length
             - run:
                 name: Halt when this gem cache is already saved
                 command: |
@@ -134,12 +134,19 @@ commands:
       - restore_cache:
           name: Restore rbenv cache
           keys:
-            - rbenv-v6-{{ checksum "/tmp/solargraph_revision" }}-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum "Makefile" }}-{{ checksum ".circleci/config.yml" }}- # yamllint disable-line rule:line-length
-            - rbenv-v6-{{ checksum "/tmp/solargraph_revision" }}-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum "Makefile" }}- # yamllint disable-line rule:line-length
-            - rbenv-v6-{{ checksum "/tmp/solargraph_revision" }}-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}- # yamllint disable-line rule:line-length
-            - rbenv-v6-{{ checksum "/tmp/solargraph_revision" }}-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}- # yamllint disable-line rule:line-length
-            - rbenv-v6-{{ checksum "/tmp/solargraph_revision" }}-{{ checksum "checkoff.gemspec" }}-
-            - rbenv-v6-{{ checksum "/tmp/solargraph_revision" }}-
+            - rbenv-v7-{{ checksum "/tmp/solargraph_revision" }}-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum "Makefile" }}-{{ checksum ".circleci/config.yml" }}- # yamllint disable-line rule:line-length
+            - rbenv-v7-{{ checksum "/tmp/solargraph_revision" }}-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum "Makefile" }}- # yamllint disable-line rule:line-length
+            - rbenv-v7-{{ checksum "/tmp/solargraph_revision" }}-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}- # yamllint disable-line rule:line-length
+            - rbenv-v7-{{ checksum "/tmp/solargraph_revision" }}-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}- # yamllint disable-line rule:line-length
+            - rbenv-v7-{{ checksum "/tmp/solargraph_revision" }}-{{ checksum "checkoff.gemspec" }}-
+            - rbenv-v7-{{ checksum "/tmp/solargraph_revision" }}-
+      - restore_cache:
+          # Only an exact match: a marker from another Gemfile.lock would
+          # make make skip bundle install over gems a fallback rbenv
+          # cache restored for that other lockfile.
+          name: Restore bundle install marker
+          keys:
+            - gemfile-lock-installed-v1-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum ".ruby-version" }} # yamllint disable-line rule:line-length
       - unless:
           condition: << parameters.gem_cache_only >>
           steps:
@@ -188,10 +195,14 @@ commands:
           condition: << parameters.gem_cache_only >>
           steps:
             - save_cache:
-                name: 'Save rbenv cache'
-                key: rbenv-v6-{{ checksum "/tmp/solargraph_revision" }}-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum "Makefile" }}-{{ checksum ".circleci/config.yml" }}-{{ checksum ".ruby-version" }} # yamllint disable-line rule:line-length
+                name: 'Save bundle install marker'
+                key: gemfile-lock-installed-v1-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum ".ruby-version" }} # yamllint disable-line rule:line-length
                 paths:
                   - "Gemfile.lock.installed"
+            - save_cache:
+                name: 'Save rbenv cache'
+                key: rbenv-v7-{{ checksum "/tmp/solargraph_revision" }}-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum "Makefile" }}-{{ checksum ".circleci/config.yml" }}-{{ checksum ".ruby-version" }} # yamllint disable-line rule:line-length
+                paths:
                   - 'vendor/.keep'
                   - "vendor/bundle"
                   - "/home/circleci/.rbenv"
@@ -207,7 +218,7 @@ commands:
                 command: touch /tmp/gem-cache-saved
             - save_cache:
                 name: Save the gem cache marker
-                key: gem-cache-saved-{{ checksum "/tmp/gem-cache-week" }}-rbenv-v6-{{ checksum "/tmp/solargraph_revision" }}-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum "Makefile" }}-{{ checksum ".circleci/config.yml" }} # yamllint disable-line rule:line-length
+                key: gem-cache-saved-{{ checksum "/tmp/gem-cache-week" }}-rbenv-v7-{{ checksum "/tmp/solargraph_revision" }}-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum "Makefile" }}-{{ checksum ".circleci/config.yml" }} # yamllint disable-line rule:line-length
                 paths:
                   - /tmp/gem-cache-saved
       - run:

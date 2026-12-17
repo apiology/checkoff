@@ -82,8 +82,8 @@ module Checkoff
       custom_field = resource_custom_field_by_name(resource, custom_field_name)
       return [] if custom_field.nil?
 
-      resource_custom_field_enum_values(custom_field).flat_map do |enum_value|
-        [enum_value.fetch('name')]
+      resource_custom_field_enum_values(custom_field).compact.map do |enum_value|
+        enum_value.fetch('name')
       end
     end
 
