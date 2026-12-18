@@ -90,7 +90,6 @@ module Checkoff
       # @rbs task_hash: Checkoff::Tasks::task_hash
       # @return [void]
       def unwrap_all_memberships(task_hash)
-        # @type [Array<Hash{String => Object}>]
         memberships = task_hash.fetch('memberships', []).dup
         add_user_task_list(task_hash, memberships)
         # @type [Hash{String => Object}]
