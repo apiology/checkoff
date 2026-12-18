@@ -82,10 +82,15 @@ module Checkoff
     # @return [Hash{Symbol => undefined}]
     # @rbs return: { per_page: Integer, options: Asana::Resources::options, ?completed_since: String }
     def task_options(extra_fields: [], only_uncompleted: false)
-      options = { fields: task_fields(extra_fields:) }
-      return { per_page: 100, options: } unless only_uncompleted
-
-      { per_page: 100, options:, completed_since: '9999-12-01' }
+      # @type [Hash{:per_page => Integer} &
+      #   Hash{:options => Hash{Symbol => Array<String>}} &
+      #   Hash{:completed_since => String}]
+      options = {
+        per_page: 100,
+        options: { fields: task_fields(extra_fields:) },
+      } #: { per_page: Integer, options: Asana::Resources::options, ?completed_since: String }
+      options[:completed_since] = '9999-12-01' if only_uncompleted
+      options
     end
 
     # @param extra_project_fields [Array<String>]
