@@ -18,8 +18,9 @@ path: .gem_rbs_collection
 #   - name: GEM_NAME
 #     ignore: true
 gems:
-  # Record types for Asana API data, from draft
-  # apiology/gem_rbs_collection#32
+  # Record types for Asana API data, until
+  # https://github.com/ruby/gem_rbs_collection/pull/1346 merges; its
+  # test waits on https://github.com/ruby/rbs/pull/3429
   - name: asana
     source:
       type: git
