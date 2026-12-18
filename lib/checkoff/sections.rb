@@ -1,4 +1,3 @@
-# typed: true
 # frozen_string_literal: true
 
 require 'forwardable'
@@ -8,6 +7,7 @@ require_relative 'clients'
 require_relative 'my_tasks'
 require_relative 'internal/logging'
 require_relative 'internal/memberships'
+require_relative 'internal/must'
 
 module Checkoff
   # Query different sections of Asana projects
@@ -95,8 +95,8 @@ module Checkoff
                          project_name,
                          only_uncompleted: true,
                          extra_fields: [])
-      raise ArgumentError, 'Provided nil workspace name' if T.unsafe(workspace_name).nil?
-      raise ArgumentError, 'Provided nil project name' if T.unsafe(project_name).nil?
+      raise ArgumentError, 'Provided nil workspace name' if workspace_name.nil?
+      raise ArgumentError, 'Provided nil project name' if project_name.nil?
 
       project = project_or_raise(workspace_name, project_name)
       if project_name == :my_tasks
@@ -228,7 +228,7 @@ module Checkoff
       sections = sections_or_raise(workspace_name, project_name,
                                    extra_fields: extra_section_fields)
       section_name = section_name.chomp(':') if section_name.is_a?(String)
-      sections.find { |section| section_key(T.cast(section.name, String))&.chomp(':') == section_name }
+      sections.find { |section| section_key(Internal::Must.must(section.name))&.chomp(':') == section_name }
     end
 
     private
@@ -320,7 +320,7 @@ module Checkoff
     # @param project_name [String, Symbol]
     # @return [Asana::Resources::Project]
     def project_or_raise(workspace_name, project_name)
-      raise ArgumentError, 'Provide nil project_name' if T.unsafe(project_name).nil?
+      raise ArgumentError, 'Provide nil project_name' if project_name.nil?
 
       project = projects.project(workspace_name, project_name)
       if project.nil?

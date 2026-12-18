@@ -17,3 +17,19 @@ path: .gem_rbs_collection
 #   # If you want to avoid installing rbs files for gems, you can specify them here.
 #   - name: GEM_NAME
 #     ignore: true
+gems:
+  # Record types for Asana API data, until
+  # https://github.com/ruby/gem_rbs_collection/pull/1346 merges; its
+  # test waits on https://github.com/ruby/rbs/pull/3429
+  - name: asana
+    source:
+      type: git
+      name: apiology/gem_rbs_collection
+      remote: https://github.com/apiology/gem_rbs_collection.git
+      revision: asana-record-types
+      repo_dir: gems
+  # Steep comes from a git checkout, whose sig/ (excluded from the
+  # released gem) re-declares language_server-protocol constants;
+  # checkoff calls no Steep API.
+  - name: steep
+    ignore: true

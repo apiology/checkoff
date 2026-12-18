@@ -16,12 +16,13 @@ group :development, :test do
   gem 'minitest-profile'
   gem 'minitest-reporters'
   gem 'mocha', ['>= 2']
+  # sord dependency
   gem 'parlour',
       github: 'apiology/parlour',
-      branch: 'add_type_parameter_type'
-  gem 'rbi'
-  # ensure recent definitions
-  gem 'rbs', ['>=3.8.1']
+      branch: '2026-10-21'
+  # Steep's integration branch includes upstream Steep master, which
+  # needs unreleased rbs (RBS::Environment::TypeNameDependencies)
+  gem 'rbs', github: 'ruby/rbs', branch: 'master'
   gem 'rspec'
   gem 'sord', # ['>= 6.0.0'] # ,
       github: 'apiology/sord',
@@ -31,7 +32,11 @@ group :development, :test do
   gem 'simplecov', ['>=0.18.0']
   gem 'simplecov_json_formatter'
   gem 'simplecov-lcov'
-  gem 'tapioca', ['>= 0.16.0'], require: false
+  # Open upstream PRs soutaro/steep#2334, #2335 (splat arguments) and
+  # #2363 (union-of-tuples returns)
+  gem 'steep',
+      github: 'apiology/steep',
+      branch: '2026-11-16'
   # need --exclude-files
   gem 'undercover', ['>=0.6.3']
   gem 'webmock'
@@ -57,11 +62,10 @@ group :development do
   gem 'solargraph',
       github: 'apiology/solargraph',
       branch: '2026-08-04'
-  # need https://github.com/lsegal/yard/pull/1604
+  # Open upstream PR lsegal/yard#1749 (inline RBS comments into tags)
   gem 'yard',
-      github: 'lsegal/yard',
-      branch: 'main'
-  gem 'yard-sorbet'
+      github: 'apiology/yard',
+      branch: 'read-inline-rbs-comments'
 end
 
 # not a direct dependency - but updates a lot and confuses

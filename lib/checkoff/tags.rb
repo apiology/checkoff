@@ -1,6 +1,5 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
-# typed: true
 
 require 'asana'
 require 'asana/resources/tag'
@@ -22,11 +21,11 @@ module Checkoff
     #   extend CacheMethod::ClassMethods
 
     MINUTE = 60
-    HOUR = T.let(MINUTE * 60, Numeric)
-    DAY = T.let(24 * HOUR, Numeric)
-    REALLY_LONG_CACHE_TIME = T.let(HOUR, Numeric)
-    LONG_CACHE_TIME = T.let(MINUTE * 15, Numeric)
-    SHORT_CACHE_TIME = T.let(MINUTE, Numeric)
+    HOUR = MINUTE * 60
+    DAY = 24 * HOUR
+    REALLY_LONG_CACHE_TIME = HOUR
+    LONG_CACHE_TIME = MINUTE * 15
+    SHORT_CACHE_TIME = MINUTE
 
     # @param config [Checkoff::Internal::EnvFallbackConfigLoader,Hash]
     # @param clients [Checkoff::Clients]
@@ -40,9 +39,9 @@ module Checkoff
                    projects: Checkoff::Projects.new(config:, client:),
                    workspaces: Checkoff::Workspaces.new(config:, client:),
                    asana_resources_collection_class: Asana::Resources::Collection)
-      @workspaces = T.let(workspaces, Checkoff::Workspaces)
-      @projects = T.let(projects, Checkoff::Projects)
-      @client = T.let(client, Asana::Client)
+      @workspaces = workspaces
+      @projects = projects
+      @client = client
       @asana_resources_collection_class = asana_resources_collection_class
     end
 
@@ -112,14 +111,15 @@ module Checkoff
     attr_reader :client
 
     # @param options [Hash{Symbol => Object}]
+    # @rbs options: { per_page: Integer, options: Asana::Resources::options, ?completed_since: String }
     #
     # @return [Hash{Symbol => Object}]
+    # @rbs return: { limit: Integer, ?completed_since: String }
     def build_params(options)
-      # @type [Hash{Symbol => Object}]
-      params = { limit: options[:per_page], completed_since: options[:completed_since] }
-      params.reject do |_, v|
-        v.nil? || Array(v).empty?
-      end
+      completed_since = options[:completed_since]
+      return { limit: options[:per_page] } if completed_since.nil?
+
+      { limit: options[:per_page], completed_since: }
     end
 
     # https://github.com/Asana/ruby-asana/blob/master/lib/asana/resource_includes/response_helper.rb#L7

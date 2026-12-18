@@ -1,4 +1,3 @@
-# typed: true
 # frozen_string_literal: true
 
 require 'checkoff/custom_fields'
@@ -43,7 +42,6 @@ module Checkoff
       # @return [Time, Date, nil]
       def custom_field(project, custom_field_name)
         custom_field = @custom_fields.resource_custom_field_by_name_or_raise(project, custom_field_name)
-        # @type [String, nil]
         time_str = custom_field.fetch('display_value')
         return nil if time_str.nil?
 

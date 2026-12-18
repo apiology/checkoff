@@ -1,4 +1,3 @@
-# typed: true
 # frozen_string_literal: true
 
 module Checkoff
@@ -8,6 +7,7 @@ module Checkoff
     class TaskHashes
       # @param task [Asana::Resources::Task]
       # @return [Hash]
+      # @rbs return: Checkoff::Tasks::task_hash
       def task_to_h(task)
         # @type [Hash{String => Object}]
         task_hash = task.to_h
@@ -46,6 +46,7 @@ module Checkoff
       end
 
       # @param task_hash [Hash{String => Object}]
+      # @rbs task_hash: Checkoff::Tasks::task_hash
       # @param memberships [Array<Hash>]
       #
       # @return [void]
@@ -64,6 +65,7 @@ module Checkoff
       end
 
       # @param task_hash [Hash{String => Object}]
+      # @rbs task_hash: Checkoff::Tasks::task_hash
       # @return [Hash{String => Object}]
       def assignee_hash(task_hash)
         assignee = task_hash.fetch('assignee')
@@ -72,30 +74,30 @@ module Checkoff
         assignee
       end
 
-      # @param task_hash [Hash{String => Object}]
-      # @param resource [String]
       # @param memberships [Array<Hash>]
+      # @rbs memberships: Array[Checkoff::Tasks::membership]
+      # @param resource [String]
       # @param key [String]
       #
-      # @return [void]
-      def unwrap_memberships(task_hash, memberships, resource, key)
-        # @type [Hash{String => Object}]
-        unwrapped = task_hash.fetch('unwrapped')
-        unwrapped["membership_by_#{resource}_#{key}"] = memberships.group_by do |membership|
-          membership[resource][key]
-        end.transform_values(&:first)
+      # @return [Hash{String => Hash}]
+      # @rbs return: Hash[String | Symbol, Checkoff::Tasks::membership]
+      def memberships_by(memberships, resource, key)
+        grouped = memberships.group_by { |membership| membership.fetch(resource).fetch(key) }
+        grouped.transform_values { |group| group.fetch(0) }
       end
 
       # @param task_hash [Hash{String => Object}]
+      # @rbs task_hash: Checkoff::Tasks::task_hash
       # @return [void]
       def unwrap_all_memberships(task_hash)
-        # @type [Array<Hash{String => Object}>]
         memberships = task_hash.fetch('memberships', []).dup
         add_user_task_list(task_hash, memberships)
-        unwrap_memberships(task_hash, memberships, 'section', 'gid')
-        unwrap_memberships(task_hash, memberships, 'section', 'name')
-        unwrap_memberships(task_hash, memberships, 'project', 'gid')
-        unwrap_memberships(task_hash, memberships, 'project', 'name')
+        # @type [Hash{String => Object}]
+        unwrapped = task_hash.fetch('unwrapped')
+        unwrapped['membership_by_section_gid'] = memberships_by(memberships, 'section', 'gid')
+        unwrapped['membership_by_section_name'] = memberships_by(memberships, 'section', 'name')
+        unwrapped['membership_by_project_gid'] = memberships_by(memberships, 'project', 'gid')
+        unwrapped['membership_by_project_name'] = memberships_by(memberships, 'project', 'name')
       end
     end
   end

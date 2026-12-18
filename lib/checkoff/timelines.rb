@@ -1,5 +1,4 @@
 #!/usr/bin/env ruby
-# typed: false
 
 # frozen_string_literal: true
 
@@ -7,6 +6,7 @@ require 'forwardable'
 require 'cache_method'
 require_relative 'internal/config_loader'
 require_relative 'internal/memberships'
+require_relative 'internal/must'
 require_relative 'workspaces'
 require_relative 'clients'
 
@@ -69,7 +69,7 @@ module Checkoff
     # @return [Boolean]
     def last_task_milestone_depends_on_this_task?(task, limit_to_portfolio_name: nil)
       unless limit_to_portfolio_name.nil?
-        limit_to_projects = @portfolios.projects_in_portfolio(T.must(@workspaces.default_workspace.name),
+        limit_to_projects = @portfolios.projects_in_portfolio(Internal::Must.must(@workspaces.default_workspace.name),
                                                               limit_to_portfolio_name)
       end
 
@@ -104,7 +104,7 @@ module Checkoff
     # @return [Boolean]
     def any_milestone_depends_on_this_task?(task, limit_to_portfolio_name: nil)
       unless limit_to_portfolio_name.nil?
-        limit_to_projects = @portfolios.projects_in_portfolio(T.must(@workspaces.default_workspace.name),
+        limit_to_projects = @portfolios.projects_in_portfolio(Internal::Must.must(@workspaces.default_workspace.name),
                                                               limit_to_portfolio_name)
       end
 
@@ -150,6 +150,7 @@ module Checkoff
     private
 
     # @param task_data [Hash{String => Object}]
+    # @rbs task_data: Checkoff::Tasks::task_hash
     # @param section [Asana::Resources::Section]
     #
     # @return [Boolean]
@@ -164,7 +165,9 @@ module Checkoff
       dependencies = task_data.fetch('dependencies')
       return false if dependencies.empty?
 
-      dependencies.any? { |dependency| dependency.fetch('gid') == previous_section_last_milestone.gid }
+      dependencies.any? do |dependency|
+        dependency.fetch('gid') == previous_section_last_milestone.gid
+      end
     end
 
     # @return [Checkoff::Workspaces]
