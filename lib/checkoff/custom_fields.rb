@@ -88,7 +88,13 @@ module Checkoff
 
     # @param resource [Asana::Resources::Task,Asana::Resources::Project]
     # @param custom_field_name [String]
-    # @return [Hash{String => Object}, nil]
+    # @return [Hash{"gid" => String} &
+    #   Hash{"name" => String} &
+    #   Hash{"resource_subtype" => String} &
+    #   Hash{"display_value" => String, nil} &
+    #   Hash{"number_value" => Integer, Float, nil} &
+    #   Hash{"enum_value" => Hash, nil} &
+    #   Hash{"multi_enum_values" => Array<Hash>}, nil]
     # @rbs return: Asana::Resources::custom_field_value?
     def resource_custom_field_by_name(resource, custom_field_name)
       # @type [Array<Hash{String => Object}>, nil]
@@ -103,7 +109,13 @@ module Checkoff
 
     # @param resource [Asana::Resources::Task,Asana::Resources::Project]
     # @param custom_field_name [String]
-    # @return [Hash{String => Object}]
+    # @return [Hash{"gid" => String} &
+    #   Hash{"name" => String} &
+    #   Hash{"resource_subtype" => String} &
+    #   Hash{"display_value" => String, nil} &
+    #   Hash{"number_value" => Integer, Float, nil} &
+    #   Hash{"enum_value" => Hash, nil} &
+    #   Hash{"multi_enum_values" => Array<Hash>}]
     # @rbs return: Asana::Resources::custom_field_value
     def resource_custom_field_by_name_or_raise(resource, custom_field_name)
       custom_field = resource_custom_field_by_name(resource, custom_field_name)
