@@ -283,11 +283,13 @@ module Checkoff
 
           return false if custom_field.nil?
 
-          # @type [Integer, Float, nil]
           estimate_minutes = custom_field.fetch('number_value')
 
           # no estimate set
           return false if estimate_minutes.nil?
+          unless estimate_minutes.is_a?(Integer) || estimate_minutes.is_a?(Float)
+            raise "Expected number_value to be an Integer or Float, got #{estimate_minutes.class}"
+          end
 
           estimate_hours = estimate_minutes / 60.0
 

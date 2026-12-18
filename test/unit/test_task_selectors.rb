@@ -61,7 +61,7 @@ class TestTaskSelectors < ClassTest
     custom_field.expects(:[]).with('display_value').returns(value)
   end
 
-  # @param minutes [Integer, NilClass]
+  # @param minutes [Integer, Float, String, NilClass]
   # @return [void]
   def stub_estimated_time(minutes)
     task.expects(:custom_fields).returns([{ 'name' => 'Estimated time',
@@ -785,6 +785,32 @@ class TestTaskSelectors < ClassTest
 
     assert(task_selectors.filter_via_task_selector(task,
                                                    [:estimate_exceeds_duration?]))
+  end
+
+  # @return [void]
+  def test_estimate_exceeds_duration_true_float_estimate
+    task_selectors = get_test_object(Checkoff::TaskSelectors) do
+      stub_custom_fields
+      stub_estimated_time(480.5)
+      task.expects(:start_on).returns('2000-01-01').at_least(1)
+      task.expects(:due_on).returns('2000-01-01').at_least(1)
+    end
+
+    assert(task_selectors.filter_via_task_selector(task,
+                                                   [:estimate_exceeds_duration?]))
+  end
+
+  # @return [void]
+  def test_estimate_exceeds_duration_raises_on_non_numeric_estimate
+    task_selectors = get_test_object(Checkoff::TaskSelectors) do
+      stub_custom_fields
+      stub_estimated_time('960')
+    end
+
+    e = assert_raises(RuntimeError) do
+      task_selectors.filter_via_task_selector(task, [:estimate_exceeds_duration?])
+    end
+    assert_equal('Expected number_value to be an Integer or Float, got String', e.message)
   end
 
   # @return [void]
