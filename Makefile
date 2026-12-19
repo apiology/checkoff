@@ -29,7 +29,7 @@ start: ## run code continously and watch files for changes
 SORD_GEN_OPTIONS = --replace-errors-with-untyped --exclude-messages OMIT --no-regenerate #  --hide-private
 
 rbi/checkoff.rbi: yardoc.installed .gem_rbs_collection/.keepme ## Generate Sorbet types from Yard docs for downstream users
-	bin/sord gen $(SORD_GEN_OPTIONS) rbi/checkoff.rbi # YARD to RBI
+	bin/sord gen $(SORD_GEN_OPTIONS) --replace-unresolved-with-untyped rbi/checkoff.rbi # YARD to RBI
 	sed -i.bak -e 's/^# typed: strong/# typed: ignore/' rbi/checkoff.rbi
 	rm -f rbi/checkoff.rbi.bak
 	touch rbi/checkoff.rbi
