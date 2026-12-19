@@ -1,5 +1,6 @@
-# typed: true
 # frozen_string_literal: true
+
+require_relative 'must'
 
 module Checkoff
   module Internal
@@ -33,7 +34,7 @@ module Checkoff
       #
       # @return [Date, Time, nil]
       def start_date_or_time(task)
-        return @time_class.parse(T.must(task.start_at)).localtime unless task.start_at.nil?
+        return @time_class.parse(Must.must(task.start_at)).localtime unless task.start_at.nil?
 
         return @date_class.parse(task.start_on) unless task.start_on.nil?
 
@@ -44,7 +45,7 @@ module Checkoff
       #
       # @return [Date, Time, nil]
       def due_date_or_time(task)
-        return @time_class.parse(T.must(task.due_at)).localtime unless task.due_at.nil?
+        return @time_class.parse(Must.must(task.due_at)).localtime unless task.due_at.nil?
 
         return @date_class.parse(task.due_on) unless task.due_on.nil?
 
@@ -55,7 +56,7 @@ module Checkoff
       #
       # @return [Time, nil]
       def modified_time(task)
-        @time_class.parse(T.must(task.modified_at)).localtime unless task.modified_at.nil?
+        @time_class.parse(Must.must(task.modified_at)).localtime unless task.modified_at.nil?
       end
 
       # @param task [Asana::Resources::Task]
@@ -64,7 +65,6 @@ module Checkoff
       # @return [Time, Date, nil]
       def custom_field(task, custom_field_name)
         custom_field = @custom_fields.resource_custom_field_by_name_or_raise(task, custom_field_name)
-        # @type [String, nil]
         time_str = custom_field.fetch('display_value')
         return nil if time_str.nil?
 

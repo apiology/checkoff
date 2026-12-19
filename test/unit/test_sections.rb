@@ -1,4 +1,3 @@
-# typed: false
 # frozen_string_literal: true
 
 require_relative 'test_helper'
@@ -74,6 +73,17 @@ class TestSections < BaseAsana
     end
 
     assert_equal([section_1, section_2], sections.sections_or_raise('Workspace 1', a_name))
+  end
+
+  # @return [void]
+  def test_section_symbol_name_matches_nothing
+    sections = get_test_object(Checkoff::Sections) do
+      mock_sections_or_raise
+      section_1.stubs(:name).returns('Section 1')
+      section_2.stubs(:name).returns('Section 2')
+    end
+
+    assert_nil(sections.section('Workspace 1', a_name, :all_sections))
   end
 
   # @return [void]
@@ -453,6 +463,27 @@ class TestSections < BaseAsana
     assert_raises(RuntimeError) do
       sections.tasks('Workspace 1', a_name, 'not found')
     end
+  end
+
+  # @return [void]
+  def mock_tasks_section_without_name
+    expect_project_pulled('Workspace 1', project_a, a_name)
+    expect_project_gid_pulled(project_a, a_gid)
+    expect_sections_client_pulled
+    expect_project_sections_pulled(a_gid, [section_1])
+    section_1.expects(:name).returns(nil)
+  end
+
+  # @return [void]
+  def test_tasks_section_without_name
+    sections = get_test_object(Checkoff::Sections) do
+      mock_tasks_section_without_name
+    end
+    e = assert_raises(TypeError) do
+      sections.tasks('Workspace 1', a_name, 'Section 1')
+    end
+
+    assert_equal('Passed nil into must', e.message)
   end
 
   # @return [void]

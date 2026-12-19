@@ -25,9 +25,9 @@ gems:
   version: '0.10'
   source:
     type: git
-    name: ruby/gem_rbs_collection
-    revision: 6d806dd26c8b3cbd468e1578bf71c49a3eca678f
-    remote: https://github.com/ruby/gem_rbs_collection.git
+    name: apiology/gem_rbs_collection
+    revision: 8099a12040d0377e4dac4b4ed1868c5aed285e74
+    remote: https://github.com/apiology/gem_rbs_collection.git
     repo_dir: gems
 - name: ast
   version: '2.4'
@@ -482,7 +482,7 @@ gems:
   source:
     type: stdlib
 - name: rbs
-  version: 4.2.0
+  version: 4.3.0.dev
   source:
     type: rubygems
 - name: rdoc

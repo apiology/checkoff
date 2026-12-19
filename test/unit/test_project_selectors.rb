@@ -1,4 +1,3 @@
-# typed: false
 # frozen_string_literal: true
 
 require_relative 'test_helper'
@@ -170,6 +169,21 @@ class TestProjectSelectors < ClassTest
     workspaces.expects(:default_workspace).returns(workspace)
   end
 
+  # @return [void]
+  def test_filter_via_in_portfolio_named_no_workspace_name
+    project_selectors = get_test_object(Checkoff::ProjectSelectors) do
+      workspace = mock('workspace')
+      workspace.stubs(:name).returns(nil)
+      project.expects(:workspace).returns(nil)
+      workspaces.expects(:default_workspace).returns(workspace)
+    end
+    e = assert_raises(TypeError) do
+      project_selectors.filter_via_project_selector(project, [:in_portfolio_named?, 'My Portfolio'])
+    end
+
+    assert_equal('Passed nil into must', e.message)
+  end
+
   # @param matching_project_name [String]
   # @return [void]
   def stub_in_portfolio_named(matching_project_name)
@@ -200,6 +214,24 @@ class TestProjectSelectors < ClassTest
     end
 
     refute(project_selectors.filter_via_project_selector(project,
+                                                         [:in_portfolio_named?, 'My Portfolio']))
+  end
+
+  # @return [void]
+  def test_filter_via_in_portfolio_named_uses_project_workspace
+    real_project = Asana::Resources::Project.new({ 'name' => 'My Project',
+                                                   'workspace' => { 'gid' => '1', 'name' => 'Workspace 1' } },
+                                                 client: mock('client'))
+    project_selectors = get_test_object(Checkoff::ProjectSelectors) do
+      matching_project = mock('matching_project')
+      matching_project.stubs(:name).returns('My Project')
+      portfolios
+        .expects(:projects_in_portfolio)
+        .with('Workspace 1', 'My Portfolio', extra_project_fields: [])
+        .returns([matching_project])
+    end
+
+    assert(project_selectors.filter_via_project_selector(real_project,
                                                          [:in_portfolio_named?, 'My Portfolio']))
   end
 
