@@ -139,6 +139,50 @@ class TestTaskHashes < ClassTest
     },
   }.freeze
 
+  # Asana sends only gid and resource_type unless the name is requested
+  NAMELESS_ASSIGNEE_SECTION = {
+    'gid' => 'assignee_section_gid',
+    'resource_type' => 'section',
+  }.freeze
+
+  TASK_D_RAW_HASH = {
+    'name' => 'd',
+    'memberships' => [
+      MEMBER_OF_SECTION_A_IN_PROJECT_1,
+    ],
+    'assignee_section' => NAMELESS_ASSIGNEE_SECTION,
+    'assignee' => {
+      'gid' => 'assignee_gid',
+      'resource_type' => 'user',
+    },
+  }.freeze
+
+  NAMELESS_ASSIGNEE_MEMBERSHIP = {
+    'section' => NAMELESS_ASSIGNEE_SECTION,
+    'project' => {
+      'gid' => 'assignee_gid',
+      'name' => :my_tasks,
+    },
+  }.freeze
+
+  TASK_D_UNWRAPPED = {
+    'membership_by_section_gid' => {
+      'section_a_gid' => MEMBER_OF_SECTION_A_IN_PROJECT_1,
+      'assignee_section_gid' => NAMELESS_ASSIGNEE_MEMBERSHIP,
+    },
+    'membership_by_section_name' => {
+      'section_a_name' => MEMBER_OF_SECTION_A_IN_PROJECT_1,
+    },
+    'membership_by_project_gid' => {
+      'project_1_gid' => MEMBER_OF_SECTION_A_IN_PROJECT_1,
+      'assignee_gid' => NAMELESS_ASSIGNEE_MEMBERSHIP,
+    },
+    'membership_by_project_name' => {
+      'project_1_name' => MEMBER_OF_SECTION_A_IN_PROJECT_1,
+      my_tasks: NAMELESS_ASSIGNEE_MEMBERSHIP,
+    },
+  }.freeze
+
   # @return [void]
   def test_task_a_to_h
     task_hashes = get_test_object(Checkoff::Internal::TaskHashes) do
@@ -167,6 +211,16 @@ class TestTaskHashes < ClassTest
     end
 
     assert_equal(TASK_C_HASH, task_hashes.task_to_h(task))
+  end
+
+  # @return [void]
+  def test_task_d_to_h_nameless_assignee_section
+    task_hashes = get_test_object(Checkoff::Internal::TaskHashes) do
+      task.expects(:to_h).returns(TASK_D_RAW_HASH.dup)
+      task.expects(:name).returns('d')
+    end
+
+    assert_equal(TASK_D_UNWRAPPED, task_hashes.task_to_h(task).fetch('unwrapped'))
   end
 
   # @return [void]

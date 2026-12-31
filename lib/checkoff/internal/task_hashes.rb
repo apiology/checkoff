@@ -82,7 +82,9 @@ module Checkoff
       # @return [Hash{String => Hash}]
       # @rbs return: Hash[String | Symbol, Checkoff::Tasks::membership]
       def memberships_by(memberships, resource, key)
-        grouped = memberships.group_by { |membership| membership.fetch(resource).fetch(key) }
+        # Asana sends a section or project name only when the request asks for it
+        keyed = memberships.select { |membership| membership.fetch(resource).key?(key) }
+        grouped = keyed.group_by { |membership| membership.fetch(resource).fetch(key) }
         grouped.transform_values { |group| group.fetch(0) }
       end
 
