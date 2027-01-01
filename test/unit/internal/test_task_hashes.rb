@@ -139,48 +139,32 @@ class TestTaskHashes < ClassTest
     },
   }.freeze
 
-  # Asana sends only gid and resource_type unless the name is requested
-  NAMELESS_ASSIGNEE_SECTION = {
-    'gid' => 'assignee_section_gid',
-    'resource_type' => 'section',
+  # Asana sends assignee_section without its name unless
+  # 'assignee_section.name' is requested
+  TASK_WITHOUT_ASSIGNEE_SECTION_NAME = {
+    'gid' => 'task_gid',
+    'assignee_section' => { 'gid' => 'assignee_section_gid', 'resource_type' => 'section' },
+    'assignee' => { 'gid' => 'assignee_gid', 'resource_type' => 'user' },
   }.freeze
 
-  TASK_D_RAW_HASH = {
-    'name' => 'd',
+  TASK_WITHOUT_SECTION_NAME = {
+    'gid' => 'task_gid',
     'memberships' => [
-      MEMBER_OF_SECTION_A_IN_PROJECT_1,
+      {
+        'section' => { 'gid' => 'section_a_gid' },
+        'project' => { 'gid' => 'project_1_gid', 'name' => 'project_1_name' },
+      },
     ],
-    'assignee_section' => NAMELESS_ASSIGNEE_SECTION,
-    'assignee' => {
-      'gid' => 'assignee_gid',
-      'resource_type' => 'user',
-    },
   }.freeze
 
-  NAMELESS_ASSIGNEE_MEMBERSHIP = {
-    'section' => NAMELESS_ASSIGNEE_SECTION,
-    'project' => {
-      'gid' => 'assignee_gid',
-      'name' => :my_tasks,
-    },
-  }.freeze
-
-  TASK_D_UNWRAPPED = {
-    'membership_by_section_gid' => {
-      'section_a_gid' => MEMBER_OF_SECTION_A_IN_PROJECT_1,
-      'assignee_section_gid' => NAMELESS_ASSIGNEE_MEMBERSHIP,
-    },
-    'membership_by_section_name' => {
-      'section_a_name' => MEMBER_OF_SECTION_A_IN_PROJECT_1,
-    },
-    'membership_by_project_gid' => {
-      'project_1_gid' => MEMBER_OF_SECTION_A_IN_PROJECT_1,
-      'assignee_gid' => NAMELESS_ASSIGNEE_MEMBERSHIP,
-    },
-    'membership_by_project_name' => {
-      'project_1_name' => MEMBER_OF_SECTION_A_IN_PROJECT_1,
-      my_tasks: NAMELESS_ASSIGNEE_MEMBERSHIP,
-    },
+  TASK_WITHOUT_PROJECT_NAME = {
+    'gid' => 'task_gid',
+    'memberships' => [
+      {
+        'section' => { 'gid' => 'section_a_gid', 'name' => 'section_a_name' },
+        'project' => { 'gid' => 'project_1_gid' },
+      },
+    ],
   }.freeze
 
   # @return [void]
@@ -213,14 +197,32 @@ class TestTaskHashes < ClassTest
     assert_equal(TASK_C_HASH, task_hashes.task_to_h(task))
   end
 
+  # @param raw_hash [Hash]
+  # @param field [String]
   # @return [void]
-  def test_task_d_to_h_nameless_assignee_section
+  def assert_missing_field_raises(raw_hash, field)
     task_hashes = get_test_object(Checkoff::Internal::TaskHashes) do
-      task.expects(:to_h).returns(TASK_D_RAW_HASH.dup)
-      task.expects(:name).returns('d')
+      task.expects(:to_h).returns(raw_hash.dup)
     end
 
-    assert_equal(TASK_D_UNWRAPPED, task_hashes.task_to_h(task).fetch('unwrapped'))
+    e = assert_raises(RuntimeError) { task_hashes.task_to_h(task) }
+    assert_equal("#{field} not found on task task_gid - " \
+                 "did you add '#{field}' in your extra_fields argument?", e.message)
+  end
+
+  # @return [void]
+  def test_task_to_h_without_assignee_section_name_raises
+    assert_missing_field_raises(TASK_WITHOUT_ASSIGNEE_SECTION_NAME, 'assignee_section.name')
+  end
+
+  # @return [void]
+  def test_task_to_h_without_section_name_raises
+    assert_missing_field_raises(TASK_WITHOUT_SECTION_NAME, 'memberships.section.name')
+  end
+
+  # @return [void]
+  def test_task_to_h_without_project_name_raises
+    assert_missing_field_raises(TASK_WITHOUT_PROJECT_NAME, 'memberships.project.name')
   end
 
   # @return [void]

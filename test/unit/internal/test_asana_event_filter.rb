@@ -168,7 +168,8 @@ class TestAsanaEventFilter < ClassTest
       mocks[:filters] = [{ 'checkoff:fetched.section.gid' => '123' }]
       expect_task_fetched('456',
                           ['memberships.project.gid', 'memberships.project.name',
-                           'memberships.section.name', 'assignee', 'assignee_section'],
+                           'memberships.section.name', 'assignee', 'assignee_section',
+                           'assignee_section.name'],
                           task)
       task_data = {
         'unwrapped' => {
@@ -178,35 +179,6 @@ class TestAsanaEventFilter < ClassTest
         },
       }
       tasks.expects(:task_to_h).with(task).returns(task_data)
-    end
-
-    assert(asana_event_filter.matches?(TASK_NAME_CHANGED_EVENT))
-  end
-
-  # What Asana returns for the fields checkoff:fetched.section.gid asks
-  # for: assignee_section comes without its name
-  FETCHED_TASK_DATA = {
-    'gid' => '456',
-    'memberships' => [
-      {
-        'project' => { 'gid' => '789', 'name' => 'Some project' },
-        'section' => { 'gid' => '321', 'name' => 'Some section' },
-      },
-    ],
-    'assignee' => { 'gid' => '123', 'resource_type' => 'user' },
-    'assignee_section' => { 'gid' => '654', 'resource_type' => 'section' },
-  }.freeze
-
-  # @return [void]
-  def test_fetched_section_gid_nameless_assignee_section
-    asana_event_filter = get_test_object(Checkoff::Internal::AsanaEventFilter) do
-      mocks[:filters] = [{ 'checkoff:fetched.section.gid' => '654' }]
-      mocks[:tasks] = Checkoff::Tasks.new(client:)
-      expect_task_fetched('456',
-                          ['memberships.project.gid', 'memberships.project.name',
-                           'memberships.section.name', 'assignee', 'assignee_section'],
-                          task)
-      expect_task_data(FETCHED_TASK_DATA)
     end
 
     assert(asana_event_filter.matches?(TASK_NAME_CHANGED_EVENT))
@@ -232,13 +204,6 @@ class TestAsanaEventFilter < ClassTest
       .with(gid,
             options: { fields: })
       .returns(task_obj)
-  end
-
-  # @param task_data [Hash]
-  # @return [void]
-  def expect_task_data(task_data)
-    task.expects(:to_h).returns(task_data.dup)
-    task.expects(:name).returns(nil)
   end
 
   # @return [void]

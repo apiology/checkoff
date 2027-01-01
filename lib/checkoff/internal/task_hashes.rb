@@ -53,7 +53,7 @@ module Checkoff
       def add_user_task_list(task_hash, memberships)
         return unless task_hash.key? 'assignee_section'
 
-        assignee_section = task_hash.fetch('assignee_section')
+        assignee_section = assignee_section_hash(task_hash)
         assignee = assignee_hash(task_hash)
         memberships << {
           'section' => assignee_section.dup,
@@ -74,17 +74,41 @@ module Checkoff
         assignee
       end
 
+      # @param task_hash [Hash{String => Object}]
+      # @rbs task_hash: Checkoff::Tasks::task_hash
+      # @return [Hash{String => String}, nil]
+      def assignee_section_hash(task_hash)
+        assignee_section = task_hash.fetch('assignee_section')
+        if assignee_section.is_a?(Hash) && !assignee_section.key?('name')
+          raise missing_field_message('assignee_section.name', task_hash)
+        end
+
+        assignee_section
+      end
+
+      # @param field [String]
+      # @param task_hash [Hash{String => Object}]
+      # @rbs task_hash: Checkoff::Tasks::task_hash
+      # @return [String]
+      def missing_field_message(field, task_hash)
+        "#{field} not found on task #{task_hash['gid']} - did you add '#{field}' in your extra_fields argument?"
+      end
+
       # @param memberships [Array<Hash>]
       # @rbs memberships: Array[Checkoff::Tasks::membership]
       # @param resource [String]
       # @param key [String]
+      # @param task_hash [Hash{String => Object}]
+      # @rbs task_hash: Checkoff::Tasks::task_hash
       #
       # @return [Hash{String => Hash}]
       # @rbs return: Hash[String | Symbol, Checkoff::Tasks::membership]
-      def memberships_by(memberships, resource, key)
-        # Asana sends a section or project name only when the request asks for it
-        keyed = memberships.select { |membership| membership.fetch(resource).key?(key) }
-        grouped = keyed.group_by { |membership| membership.fetch(resource).fetch(key) }
+      def memberships_by(memberships, resource, key, task_hash)
+        grouped = memberships.group_by do |membership|
+          membership.fetch(resource).fetch(key) do
+            raise missing_field_message("memberships.#{resource}.#{key}", task_hash)
+          end
+        end
         grouped.transform_values { |group| group.fetch(0) }
       end
 
@@ -96,10 +120,10 @@ module Checkoff
         add_user_task_list(task_hash, memberships)
         # @type [Hash{String => Object}]
         unwrapped = task_hash.fetch('unwrapped')
-        unwrapped['membership_by_section_gid'] = memberships_by(memberships, 'section', 'gid')
-        unwrapped['membership_by_section_name'] = memberships_by(memberships, 'section', 'name')
-        unwrapped['membership_by_project_gid'] = memberships_by(memberships, 'project', 'gid')
-        unwrapped['membership_by_project_name'] = memberships_by(memberships, 'project', 'name')
+        unwrapped['membership_by_section_gid'] = memberships_by(memberships, 'section', 'gid', task_hash)
+        unwrapped['membership_by_section_name'] = memberships_by(memberships, 'section', 'name', task_hash)
+        unwrapped['membership_by_project_gid'] = memberships_by(memberships, 'project', 'gid', task_hash)
+        unwrapped['membership_by_project_name'] = memberships_by(memberships, 'project', 'name', task_hash)
       end
     end
   end
