@@ -139,6 +139,34 @@ class TestTaskHashes < ClassTest
     },
   }.freeze
 
+  # Asana sends assignee_section without its name unless
+  # 'assignee_section.name' is requested
+  TASK_WITHOUT_ASSIGNEE_SECTION_NAME = {
+    'gid' => 'task_gid',
+    'assignee_section' => { 'gid' => 'assignee_section_gid', 'resource_type' => 'section' },
+    'assignee' => { 'gid' => 'assignee_gid', 'resource_type' => 'user' },
+  }.freeze
+
+  TASK_WITHOUT_SECTION_NAME = {
+    'gid' => 'task_gid',
+    'memberships' => [
+      {
+        'section' => { 'gid' => 'section_a_gid' },
+        'project' => { 'gid' => 'project_1_gid', 'name' => 'project_1_name' },
+      },
+    ],
+  }.freeze
+
+  TASK_WITHOUT_PROJECT_NAME = {
+    'gid' => 'task_gid',
+    'memberships' => [
+      {
+        'section' => { 'gid' => 'section_a_gid', 'name' => 'section_a_name' },
+        'project' => { 'gid' => 'project_1_gid' },
+      },
+    ],
+  }.freeze
+
   # @return [void]
   def test_task_a_to_h
     task_hashes = get_test_object(Checkoff::Internal::TaskHashes) do
@@ -167,6 +195,34 @@ class TestTaskHashes < ClassTest
     end
 
     assert_equal(TASK_C_HASH, task_hashes.task_to_h(task))
+  end
+
+  # @param raw_hash [Hash]
+  # @param field [String]
+  # @return [void]
+  def assert_missing_field_raises(raw_hash, field)
+    task_hashes = get_test_object(Checkoff::Internal::TaskHashes) do
+      task.expects(:to_h).returns(raw_hash.dup)
+    end
+
+    e = assert_raises(RuntimeError) { task_hashes.task_to_h(task) }
+    assert_equal("#{field} not found on task task_gid - " \
+                 "did you add '#{field}' in your extra_fields argument?", e.message)
+  end
+
+  # @return [void]
+  def test_task_to_h_without_assignee_section_name_raises
+    assert_missing_field_raises(TASK_WITHOUT_ASSIGNEE_SECTION_NAME, 'assignee_section.name')
+  end
+
+  # @return [void]
+  def test_task_to_h_without_section_name_raises
+    assert_missing_field_raises(TASK_WITHOUT_SECTION_NAME, 'memberships.section.name')
+  end
+
+  # @return [void]
+  def test_task_to_h_without_project_name_raises
+    assert_missing_field_raises(TASK_WITHOUT_PROJECT_NAME, 'memberships.project.name')
   end
 
   # @return [void]
