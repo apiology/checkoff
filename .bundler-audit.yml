@@ -1,0 +1,6 @@
+---
+ignore:
+  # rdoc < 8.2.0: flaw in the ri documentation server on Windows only.
+  # Solargraph versions that allow rdoc 8 need prism 2; remove this once
+  # the locked Solargraph revision moves to one of them.
+  - GHSA-r7hm-9qmr-qfh4
