@@ -28,7 +28,7 @@ start: ## run code continously and watch files for changes
 
 SORD_GEN_OPTIONS = --replace-errors-with-untyped --exclude-messages OMIT --no-regenerate #  --hide-private
 
-rbi/checkoff.rbi: yardoc.installed | .gem_rbs_collection/.keepme ## Generate Sorbet types from Yard docs for downstream users
+rbi/checkoff.rbi: yardoc.installed .gem_rbs_collection/.keepme ## Generate Sorbet types from Yard docs for downstream users
 	bin/sord gen $(SORD_GEN_OPTIONS) --replace-unresolved-with-untyped rbi/checkoff.rbi # YARD to RBI
 	sed -i.bak -e 's/^# typed: strong/# typed: ignore/' rbi/checkoff.rbi
 	rm -f rbi/checkoff.rbi.bak
@@ -61,34 +61,9 @@ build: bundle_install pip_install build-typecheck ## Update 3rd party packages a
 
 build-typecheck: Gemfile.lock.installed rbs_collection.lock.yaml rbs_collection_install types.installed ## Fetch information that type checking depends on
 
-# Named after the inputs' content, not their mtimes, which CI checkouts
-# set to commit times: inputs the ruby-types cache has seen skip the
-# update and leave the lock's mtime alone.
-RBS_LOCK_STAMP := .make/rbs/inputs_$(shell cat Gemfile.lock rbs_collection.yaml | cksum | cut -d' ' -f1)
-
 rbs_collection.lock.yaml: Gemfile.lock rbs_collection.yaml
-	# rbs collection update installs the collection too, and rewrites
-	# an unchanged lock; keep its mtime then, so the collection install
-	# and everything built from it stay current.
-	if [ ! -f $(RBS_LOCK_STAMP) ] || [ ! -f rbs_collection.lock.yaml ]; \
-	then \
-	  mkdir -p .make/rbs; \
-	  rm -f .make/rbs/lock.before; \
-	  if [ -f rbs_collection.lock.yaml ]; \
-	  then \
-	    cp -p rbs_collection.lock.yaml .make/rbs/lock.before; \
-	  fi; \
-	  bin/rbs collection update; \
-	  rm -f .make/rbs/inputs_*; \
-	  touch $(RBS_LOCK_STAMP); \
-	  if cmp -s .make/rbs/lock.before rbs_collection.lock.yaml; \
-	  then \
-	    touch -r .make/rbs/lock.before rbs_collection.lock.yaml; \
-	  else \
-	    touch rbs_collection.lock.yaml .gem_rbs_collection/.keepme; \
-	  fi; \
-	  rm -f .make/rbs/lock.before; \
-	fi
+	bin/rbs collection update
+	touch rbs_collection.lock.yaml
 
 rbs_collection.yaml: Gemfile.lock.installed
 	@if [ ! -f rbs_collection.yaml ]; then bin/rbs collection init; fi
@@ -182,9 +157,7 @@ gem_dependencies: .bundle/config
 # bundle is installed.
 Gemfile.lock.installed: Gemfile Gemfile.lock checkoff.gemspec vendor/.keep
 	bundle install
-	# bundle install rewrites Gemfile.lock even when nothing changes,
-	# which would leave vendor/.keep out of date for the next make.
-	touch vendor/.keep Gemfile.lock.installed
+	touch Gemfile.lock.installed
 
 vendor/.keep: Gemfile.lock .ruby-version
 	make gem_dependencies

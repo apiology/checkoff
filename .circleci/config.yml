@@ -30,19 +30,22 @@ commands:
             # https://app.circleci.com/pipelines/github/apiology/cookiecutter-pypackage/4/workflows/29074dc8-944c-4600-8aaa-5116575fed90/jobs/4
             "LC_ALL": "C.UTF-8"
             "LANG": "C.UTF-8"
-  skip_regenerated_types_commit:
+  halt_if_types_commit_already_tested:
     description: "End the job for a commit whose pushing build already tested it"
     steps:
       - checkout:
           method: full
       - run:
-          name: Skip a commit of already-tested regenerated types
+          name: Halt if this types commit was already tested
           command: |
             # The build that commits regenerated types runs Typecheck and
-            # Test on that exact tree before pushing it.
+            # Test on that exact tree before pushing it, so only that
+            # push's pipeline halts; an API or scheduled pipeline on the
+            # same commit still updates dependencies.
             mkdir -p /tmp/workspace/regenerated-types
             changed=$(git diff --name-only HEAD^ HEAD)
-            if [ "$(git log -1 --format=%s)" = "Regenerate type definitions" ] &&
+            if [ "${TRIGGER_SOURCE:?}" = "webhook" ] &&
+               [ "$(git log -1 --format=%s)" = "Regenerate type definitions" ] &&
                [ "$(git log -1 --format=%cn)" = "CircleCI type regeneration" ] &&
                [ "$(git rev-list --parents -n 1 HEAD | wc -w)" -eq 2 ] &&
                [ -n "${changed}" ] &&
@@ -50,6 +53,8 @@ commands:
             then
               touch "/tmp/workspace/regenerated-types/skipped-${CIRCLE_JOB:?}"
             fi
+          environment:
+            TRIGGER_SOURCE: << pipeline.trigger_source >>
       - persist_to_workspace:
           root: /tmp/workspace
           paths:
@@ -77,15 +82,19 @@ commands:
             fi
   set_up_environment:
     description: "Install source environment"
-    parameters:
-      gem_cache_only:
-        type: boolean
-        default: false
     steps:
       # Blobless default checkout lacks objects for tools that diff against origin/main
       # (e.g. undercover Rugged::OdbError). CircleCI uses method: full.
       - checkout:
           method: full
+      - run:
+          name: Update timestamps to original commit time
+          command: |
+            git ls-tree -r --name-only HEAD | while read filename; do \
+              unixtime=$(git log -1 --format="%at" -- "${filename}")
+              touchtime=$(date -d @$unixtime +'%Y%m%d%H%M.%S')
+              touch -ht ${touchtime} "${filename}"
+            done
       - run:
           # Gemfile.lock's checksum already changes whenever solargraph's
           # pinned git revision does, but the fallback keys below drop that
@@ -103,34 +112,6 @@ commands:
               ingit && /^  revision:/ { revision = $2 }
               ingit && /^$/ { if (remote ~ /\/solargraph(\.git)?$/) print revision; ingit = 0 }
             ' Gemfile.lock > /tmp/solargraph_revision
-      - when:
-          condition: << parameters.gem_cache_only >>
-          steps:
-            - run:
-                # .ruby-version, in the gem cache key, exists only after
-                # fix.sh, which picks the newest Ruby patch release; the
-                # week bounds how long a newer Ruby goes unsaved.
-                name: Name this week for the gem cache marker
-                command: date +%G-%V > /tmp/gem-cache-week
-            - restore_cache:
-                name: Look for this exact gem cache
-                keys:
-                  - gem-cache-saved-{{ checksum "/tmp/gem-cache-week" }}-rbenv-v7-{{ checksum "/tmp/solargraph_revision" }}-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum "Makefile" }}-{{ checksum ".circleci/config.yml" }} # yamllint disable-line rule:line-length
-            - run:
-                name: Halt when this gem cache is already saved
-                command: |
-                  if [ -f /tmp/gem-cache-saved ]
-                  then
-                    circleci-agent step halt
-                  fi
-      - run:
-          name: Update timestamps to original commit time
-          command: |
-            git ls-tree -r --name-only HEAD | while read filename; do \
-              unixtime=$(git log -1 --format="%at" -- "${filename}")
-              touchtime=$(date -d @$unixtime +'%Y%m%d%H%M.%S')
-              touch -ht ${touchtime} "${filename}"
-            done
       - restore_cache:
           name: Restore rbenv cache
           keys:
@@ -147,20 +128,17 @@ commands:
           name: Restore bundle install marker
           keys:
             - gemfile-lock-installed-v1-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum ".ruby-version" }} # yamllint disable-line rule:line-length
-      - unless:
-          condition: << parameters.gem_cache_only >>
-          steps:
-            - restore_cache:
-                # NOTE: bump the ruby-types-vN- prefix when YARD_OPTS changes in
-                # the Makefile (see the comment there for why).
-                name: Restore ruby-types cache
-                keys:
-                  - ruby-types-v13-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum "rbs_collection.lock.yaml" }}-{{ checksum "Makefile" }}-{{ checksum ".circleci/config.yml" }}- # yamllint disable-line rule:line-length
-                  - ruby-types-v13-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum "Makefile" }}- # yamllint disable-line rule:line-length
-                  - ruby-types-v13-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}- # yamllint disable-line rule:line-length
-                  - ruby-types-v13-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-
-                  - ruby-types-v13-{{ checksum "checkoff.gemspec" }}-
-                  - ruby-types-v13-
+      - restore_cache:
+          # NOTE: bump the ruby-types-vN- prefix when YARD_OPTS changes in
+          # the Makefile (see the comment there for why).
+          name: Restore ruby-types cache
+          keys:
+            - ruby-types-v13-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum "rbs_collection.lock.yaml" }}-{{ checksum "Makefile" }}-{{ checksum ".circleci/config.yml" }}- # yamllint disable-line rule:line-length
+            - ruby-types-v13-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum "Makefile" }}- # yamllint disable-line rule:line-length
+            - ruby-types-v13-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}- # yamllint disable-line rule:line-length
+            - ruby-types-v13-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-
+            - ruby-types-v13-{{ checksum "checkoff.gemspec" }}-
+            - ruby-types-v13-
       - restore_cache:
           name: Restore pyenv cache
           keys:
@@ -169,8 +147,6 @@ commands:
             - pyenv-
       - run:
           name: Initialize packages
-          environment:
-            FIX_SH_SKIP_TYPES: "<< parameters.gem_cache_only >>"
           no_output_timeout: 30m
           command: |
             # measuring slows down the script - only enable when you
@@ -191,36 +167,25 @@ commands:
             - "requirements_dev.txt.installed"
             - "/home/circleci/.cache/pip/wheels"
             - "/home/circleci/.pyenv"
-      - when:
-          condition: << parameters.gem_cache_only >>
-          steps:
-            - save_cache:
-                name: 'Save bundle install marker'
-                key: gemfile-lock-installed-v1-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum ".ruby-version" }} # yamllint disable-line rule:line-length
-                paths:
-                  - "Gemfile.lock.installed"
-            - save_cache:
-                name: 'Save rbenv cache'
-                key: rbenv-v7-{{ checksum "/tmp/solargraph_revision" }}-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum "Makefile" }}-{{ checksum ".circleci/config.yml" }}-{{ checksum ".ruby-version" }} # yamllint disable-line rule:line-length
-                paths:
-                  - 'vendor/.keep'
-                  - "vendor/bundle"
-                  - "/home/circleci/.rbenv"
-                  - "/home/circleci/.cache/rubocop_cache"
-                  - "/home/circleci/.cache/gem"
-                  - "/home/circleci/.bundle/cache"
-                  - ".bundle"
-                  - ".ruby-version"
-                  # pg_gem_dependencies is just marking that we modified .bundle/config
-                  - ".make/pg_gem_dependencies"
-            - run:
-                name: Mark this gem cache as saved
-                command: touch /tmp/gem-cache-saved
-            - save_cache:
-                name: Save the gem cache marker
-                key: gem-cache-saved-{{ checksum "/tmp/gem-cache-week" }}-rbenv-v7-{{ checksum "/tmp/solargraph_revision" }}-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum "Makefile" }}-{{ checksum ".circleci/config.yml" }} # yamllint disable-line rule:line-length
-                paths:
-                  - /tmp/gem-cache-saved
+      - save_cache:
+          name: 'Save bundle install marker'
+          key: gemfile-lock-installed-v1-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum ".ruby-version" }} # yamllint disable-line rule:line-length
+          paths:
+            - "Gemfile.lock.installed"
+      - save_cache:
+          name: 'Save rbenv cache'
+          key: rbenv-v7-{{ checksum "/tmp/solargraph_revision" }}-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum "Makefile" }}-{{ checksum ".circleci/config.yml" }}-{{ checksum ".ruby-version" }} # yamllint disable-line rule:line-length
+          paths:
+            - 'vendor/.keep'
+            - "vendor/bundle"
+            - "/home/circleci/.rbenv"
+            - "/home/circleci/.cache/rubocop_cache"
+            - "/home/circleci/.cache/gem"
+            - "/home/circleci/.bundle/cache"
+            - ".bundle"
+            - ".ruby-version"
+            # pg_gem_dependencies is just marking that we modified .bundle/config
+            - ".make/pg_gem_dependencies"
       - run:
           name: Download new circleci tool
           command: |
@@ -242,9 +207,7 @@ commands:
             bin/overcommit --sign pre-push
 
             # bundle exec overcommit --diff # if full run takes too long in this repo
-            # The build job's Typecheck runs Solargraph, and
-            # push_regenerated_types requires both jobs.
-            SKIP=Solargraph bin/overcommit --run
+            bin/overcommit --run
       - run_with_languages:
           label: Run brakeman
           command: |
@@ -401,14 +364,14 @@ jobs:
     docker:
       - image: cimg/base:current
     steps:
-      - skip_regenerated_types_commit
+      - halt_if_types_commit_already_tested
       - quality
   build:
     working_directory: ~/checkoff
     docker:
       - image: cimg/base:current
     steps:
-      - skip_regenerated_types_commit
+      - halt_if_types_commit_already_tested
       - set_up_environment
       - when:
           condition:
@@ -434,11 +397,8 @@ jobs:
             bin/overcommit --sign pre-commit
             bin/overcommit --sign pre-push
             bundle exec git add rbs_collection.lock.yaml
-            # The committer name marks the commit for skip_regenerated_types_commit.
-            GIT_COMMITTER_NAME='CircleCI type regeneration' bundle exec git commit -m "Regenerate type definitions"
-            # Make the cached outputs newer than the commit, so later
-            # builds reuse them instead of regenerating.
-            touch .gem_rbs_collection/.keepme yardoc.installed rbi/checkoff.rbi types.installed
+            # The committer name marks the commit for halt_if_types_commit_already_tested.
+            OVERCOMMIT_DISABLE=1 GIT_COMMITTER_NAME='CircleCI type regeneration' bundle exec git commit -m "Regenerate type definitions"
       - run:
           label: Verify deltas
           command: |
@@ -455,6 +415,18 @@ jobs:
             make citypecheck citypecoverage
       - store_artifacts:
           path: rbi/checkoff.rbi
+      - save_cache:
+          name: 'Save ruby-types cache'
+          key: ruby-types-v13-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum "rbs_collection.lock.yaml" }}-{{ checksum "Makefile" }}-{{ checksum ".circleci/config.yml" }}-{{ checksum ".ruby-version" }}-{{ checksum "rbi/checkoff.rbi" }}  # yamllint disable-line rule:line-length
+          paths:
+            - ".yardoc"
+            - "yardoc"
+            - "/home/circleci/.cache/solargraph"
+            - "types.installed"
+            - "yardoc.installed"
+            - "rbi/checkoff.rbi"
+            - ".gem_rbs_collection"
+            - "/home/circleci/.cache/rbs"
       - run_with_languages:
           label: Test
           command: |
@@ -480,19 +452,6 @@ jobs:
           root: /tmp/workspace
           paths:
             - regenerated-types
-      - save_cache:
-          name: 'Save ruby-types cache'
-          key: ruby-types-v13-{{ checksum "checkoff.gemspec" }}-{{ checksum "Gemfile" }}-{{ checksum "Gemfile.lock" }}-{{ checksum "rbs_collection.lock.yaml" }}-{{ checksum "Makefile" }}-{{ checksum ".circleci/config.yml" }}-{{ checksum ".ruby-version" }}-{{ checksum "rbi/checkoff.rbi" }}  # yamllint disable-line rule:line-length
-          paths:
-            - ".yardoc"
-            - "yardoc"
-            - "/home/circleci/.cache/solargraph"
-            - "types.installed"
-            - "yardoc.installed"
-            - "rbi/checkoff.rbi"
-            - ".gem_rbs_collection"
-            - ".make/rbs"
-            - "/home/circleci/.cache/rbs"
     # This seemed to shave 5ish% of the build time off when added
     resource_class: large.gen2
   publish_gem:
@@ -561,17 +520,6 @@ jobs:
             make release
             bundle exec rake trigger_next_builds
 
-  save_gem_cache:
-    working_directory: ~/checkoff
-    docker:
-      - image: cimg/base:current
-    steps:
-      # Off the push's path: build and quality restore this cache but
-      # no longer wait on its upload.
-      - set_up_environment:
-          gem_cache_only: true
-    resource_class: medium
-
   push_regenerated_types:
     working_directory: ~/checkoff
     docker:
@@ -622,16 +570,10 @@ workflows:
     jobs:
       - build
       - quality
-      - save_gem_cache
-      - push_regenerated_types:
-          requires:
-            - build
-            - quality
   build:
     jobs:
       - build
       - quality
-      - save_gem_cache
       - push_regenerated_types:
           requires:
             - build
