@@ -1,4 +1,3 @@
-# typed: true
 # frozen_string_literal: true
 
 require_relative 'logging'
@@ -90,7 +89,8 @@ module Checkoff
           asana_event.fetch('resource', no_hash)['gid'] == value
         when 'checkoff:fetched.section.gid'
           fields = ['memberships.project.gid', 'memberships.project.name',
-                    'memberships.section.name', 'assignee', 'assignee_section']
+                    'memberships.section.name', 'assignee', 'assignee_section',
+                    'assignee_section.name']
           task = uncached_fetch_task(key, asana_event, fields)
           return false if task.nil?
 

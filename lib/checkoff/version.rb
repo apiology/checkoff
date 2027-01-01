@@ -1,8 +1,7 @@
-# typed: strict
 # frozen_string_literal: true
 
 # Command-line and gem client for Asana (unofficial)
 module Checkoff
   # Version of library
-  VERSION = '0.288.0'
+  VERSION = '0.293.0'
 end

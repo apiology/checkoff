@@ -1,5 +1,3 @@
-# typed: true
-
 # frozen_string_literal: true
 
 require_relative 'internal/config_loader'
@@ -82,16 +80,15 @@ module Checkoff
     # @param [Boolean] only_uncompleted
     #
     # @return [Hash{Symbol => undefined}]
+    # @rbs return: { per_page: Integer, options: Asana::Resources::options, ?completed_since: String }
     def task_options(extra_fields: [], only_uncompleted: false)
       # @type [Hash{:per_page => Integer} &
       #   Hash{:options => Hash{Symbol => Array<String>}} &
       #   Hash{:completed_since => String}]
       options = {
         per_page: 100,
-        options: {
-          fields: task_fields(extra_fields:),
-        },
-      }
+        options: { fields: task_fields(extra_fields:) },
+      } #: { per_page: Integer, options: Asana::Resources::options, ?completed_since: String }
       options[:completed_since] = '9999-12-01' if only_uncompleted
       options
     end
@@ -189,11 +186,10 @@ module Checkoff
                                only_uncompleted: true,
                                extra_fields: [])
       options = task_options(extra_fields:, only_uncompleted:)
-      options[:project] = project_gid
       # Note: 30 minute cache time on a raw Enumerable from SDK gives
       # 'Your pagination token has expired' errors.  So we go ahead
       # and eagerly evaluate here so we can enjoy the cache.
-      client.tasks.find_all(**options).to_a
+      client.tasks.find_all(**options, project: project_gid).to_a
     end
     cache_method :tasks_from_project_gid, REALLY_LONG_CACHE_TIME
 
@@ -264,7 +260,7 @@ module Checkoff
     # @return [Asana::Client]
     attr_reader :client
 
-    # @return [Asana::ProxiedResourceClasses::Project]
+    # @return [Asana::Client::_Projects]
     def projects
       client.projects
     end

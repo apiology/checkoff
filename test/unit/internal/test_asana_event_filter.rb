@@ -1,4 +1,3 @@
-# typed: false
 # frozen_string_literal: true
 
 require_relative '../class_test'
@@ -169,7 +168,8 @@ class TestAsanaEventFilter < ClassTest
       mocks[:filters] = [{ 'checkoff:fetched.section.gid' => '123' }]
       expect_task_fetched('456',
                           ['memberships.project.gid', 'memberships.project.name',
-                           'memberships.section.name', 'assignee', 'assignee_section'],
+                           'memberships.section.name', 'assignee', 'assignee_section',
+                           'assignee_section.name'],
                           task)
       task_data = {
         'unwrapped' => {
