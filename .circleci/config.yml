@@ -504,9 +504,14 @@ jobs:
       - run:
           name: Leave the release to a newer commit on the branch
           command: |
-            # A newer commit's own pipeline releases it, as when this
-            # pipeline's build pushed regenerated types.
-            if [ "$(git ls-remote origin "refs/heads/${CIRCLE_BRANCH:?}" | cut -f1)" != "${CIRCLE_SHA1:?}" ]
+            git fetch origin "refs/heads/${CIRCLE_BRANCH:?}"
+            # Each first-parent commit since this one without a skip
+            # tag, such as pushed regenerated types, started a pipeline,
+            # which releases this commit too.
+            if git merge-base --is-ancestor "${CIRCLE_SHA1:?}" FETCH_HEAD &&
+               [ -n "$(git rev-list --first-parent -i -F --invert-grep \
+                         --grep='[skip ci]' --grep='[ci skip]' \
+                         "${CIRCLE_SHA1:?}..FETCH_HEAD")" ]
             then
               circleci-agent step halt
             fi
