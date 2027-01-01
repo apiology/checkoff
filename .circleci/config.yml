@@ -46,7 +46,7 @@ commands:
                [ "$(git log -1 --format=%cn)" = "CircleCI type regeneration" ] &&
                [ "$(git rev-list --parents -n 1 HEAD | wc -w)" -eq 2 ] &&
                [ -n "${changed}" ] &&
-               [ -z "$(echo "${changed}" | grep -v -e '^sorbet/' -e '^rbs_collection\.lock\.yaml$')" ]
+               [ -z "$(echo "${changed}" | grep -v -e '^rbs_collection\.lock\.yaml$')" ]
             then
               touch "/tmp/workspace/regenerated-types/skipped-${CIRCLE_JOB:?}"
             fi
@@ -263,7 +263,7 @@ commands:
             # push_regenerated_types pushes the build job's commit only
             # when its tree is this one.
             mkdir -p /tmp/workspace/regenerated-types
-            git add sorbet rbs_collection.lock.yaml
+            git add rbs_collection.lock.yaml
             git write-tree > /tmp/workspace/regenerated-types/quality-tree
             git reset -q
       - persist_to_workspace:
@@ -420,11 +420,10 @@ jobs:
       - run_with_languages:
           label: Commit regenerated types
           command: |
-            # Commit sorbet/ as fix.sh's make build-typecheck left it and
-            # any newer gem_rbs_collection lock; the rest of this build
+            # Commit any newer gem_rbs_collection lock; the rest of this build
             # tests that commit, and push_regenerated_types pushes it
             # once the quality job passes on the same tree.
-            if [ -z "$(git status --porcelain sorbet rbs_collection.lock.yaml)" ]
+            if [ -z "$(git status --porcelain rbs_collection.lock.yaml)" ]
             then
               exit 0
             fi
@@ -434,12 +433,12 @@ jobs:
             # git hooks
             bin/overcommit --sign pre-commit
             bin/overcommit --sign pre-push
-            bundle exec git add sorbet rbs_collection.lock.yaml
+            bundle exec git add rbs_collection.lock.yaml
             # The committer name marks the commit for skip_regenerated_types_commit.
             GIT_COMMITTER_NAME='CircleCI type regeneration' bundle exec git commit -m "Regenerate type definitions"
             # Make the cached outputs newer than the commit, so later
             # builds reuse them instead of regenerating.
-            touch .gem_rbs_collection/.keepme tapioca.installed yardoc.installed rbi/checkoff.rbi types.installed sorbet/rbi/todo.rbi
+            touch .gem_rbs_collection/.keepme yardoc.installed rbi/checkoff.rbi types.installed
       - run:
           label: Verify deltas
           command: |
