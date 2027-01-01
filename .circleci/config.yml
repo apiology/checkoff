@@ -536,7 +536,22 @@ jobs:
             # if this step fails, check that
             # https://app.circleci.com/settings/project/github/apiology/checkoff/ssh
             # includes a read-write 'user key':
-            SKIP=RakeTarget bundle exec git push --set-upstream origin "${CIRCLE_BRANCH:?}"
+            if ! SKIP=RakeTarget bundle exec git push --set-upstream origin "${CIRCLE_BRANCH:?}"
+            then
+              git fetch origin "refs/heads/${CIRCLE_BRANCH:?}"
+              # Each first-parent commit since this one without a skip
+              # tag started a pipeline, which releases this commit too.
+              if git merge-base --is-ancestor "${CIRCLE_SHA1:?}" FETCH_HEAD &&
+                 [ -n "$(git rev-list --first-parent -i -F --invert-grep \
+                           --grep='[skip ci]' --grep='[ci skip]' \
+                           "${CIRCLE_SHA1:?}..FETCH_HEAD")" ]
+              then
+                circleci-agent step halt
+                exit 0
+              fi
+              >&2 echo "Push failed, and no newer commit on ${CIRCLE_BRANCH:?} will release this one"
+              exit 1
+            fi
             git status
             make release
             bundle exec rake trigger_next_builds
